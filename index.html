@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>快樂學筆順 — 可愛幼兒彩色筆順小教室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 hanzi-writer -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FFF8EE;
+      --text-main: #4A3F35;
+      --text-soft: #7D6E61;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #FFF8EE 0%, #FFEFEF 45%, #EEF8FF 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Zen Maru Gothic', 'PingFang TC', 'Hiragino Maru Gothic ProN', 'Microsoft JhengHei', sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* 童趣浮動背景雲朵與星星裝飾 */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .float-item {
+      position: absolute;
+      opacity: 0.45;
+      animation: floatSlow ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(5deg); }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 楷書/襯線體用於字卡漢字顯示，筆畫結構更清晰 */
+    .char-font {
+      font-family: 'Kaiti TC', 'DFKai-SB', 'BiauKai', 'Noto Serif TC', serif;
+    }
+
+    /* 圓滾滾可愛微立體按鈕 */
+    .btn-3d {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      user-select: none;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.12) !important;
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    /* 速度切換按鈕選中態 */
+    .speed-btn.active {
+      background-color: #FF924C !important;
+      color: #FFFFFF !important;
+      border-color: #FF7B29 !important;
+      box-shadow: 0 3px 0 #D96E2C !important;
+    }
+
+    /* 超大田字格 */
+    .tian-zi-ge {
+      position: relative;
+      background: #FFFFFF;
+      border: 6px solid #F2D7BD;
+      border-radius: 34px;
+      box-shadow: 0 14px 32px rgba(139, 108, 79, 0.14), inset 0 3px 8px rgba(0, 0, 0, 0.03);
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: min(82vw, 440px, 48dvh);
+      margin: 0 auto;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tian-zi-ge:active {
+      transform: scale(0.975);
+    }
+    .tian-zi-ge.stroke-pop {
+      animation: boardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes boardPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); border-color: #FFD166; }
+      100% { transform: scale(1); }
+    }
+    .tian-zi-ge.completed {
+      border-color: #FFD166;
+      box-shadow: 0 0 0 8px rgba(255, 209, 102, 0.38), 0 16px 36px rgba(255, 180, 50, 0.28);
+    }
+
+    /* 田字格虛線輔助線 */
+    .tian-zi-ge::before,
+    .tian-zi-ge::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tian-zi-ge::before {
+      top: 50%;
+      left: 4%;
+      right: 4%;
+      height: 0;
+      border-top: 2.5px dashed #EEDFD0;
+      transform: translateY(-50%);
+    }
+    .tian-zi-ge::after {
+      left: 50%;
+      top: 4%;
+      bottom: 4%;
+      width: 0;
+      border-left: 2.5px dashed #EEDFD0;
+      transform: translateX(-50%);
+    }
+
+    .diagonal-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 慶祝紙屑動畫 */
+    .confetti-piece {
+      position: fixed;
+      top: -24px;
+      z-index: 120;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(108dvh) rotate(720deg) scale(0.8); opacity: 0; }
+    }
+
+    /* 可愛大讚標題彈跳與星星旋轉 */
+    .hooray-bounce {
+      animation: hoorayBounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+    }
+    @keyframes hoorayBounce {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-10px) scale(1.06); }
+    }
+    .star-wiggle {
+      transform-origin: center;
+      animation: starWiggle 1.8s ease-in-out infinite;
+    }
+    @keyframes starWiggle {
+      0%, 100% { transform: rotate(-8deg) scale(1); }
+      50% { transform: rotate(8deg) scale(1.1); }
+    }
+    .kid-pop {
+      animation: kidPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes kidPop {
+      0% { transform: scale(0.5) translateY(40px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pop-in {
+      animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .tap-hint-pulse {
+      animation: tapPulse 2s ease-in-out infinite;
+    }
+    @keyframes tapPulse {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    @media (min-width: 768px) and (max-height: 820px) {
+      .tian-zi-ge {
+        max-width: min(44vw, 400px, 50dvh);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 童趣浮動背景裝飾 -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="float-item text-5xl sm:text-6xl" style="top: 6%; left: 4%; animation-duration: 7s;">☁️</span>
+    <span class="float-item text-4xl sm:text-5xl" style="top: 12%; right: 6%; animation-duration: 6s; animation-delay: -2s;">⭐</span>
+    <span class="float-item text-5xl sm:text-6xl" style="top: 46%; right: 3%; animation-duration: 8s; animation-delay: -1s;">☁️</span>
+    <span class="float-item text-4xl sm:text-5xl" style="bottom: 18%; left: 3%; animation-duration: 7.5s; animation-delay: -3s;">🌈</span>
+    <span class="float-item text-3xl sm:text-4xl" style="bottom: 8%; right: 8%; animation-duration: 5.5s; animation-delay: -1.5s;">✨</span>
+    <span class="float-item text-3xl sm:text-4xl" style="top: 32%; left: 2%; animation-duration: 6.5s; animation-delay: -2.5s;">🌟</span>
+  </div>
+
+  <div class="app-container">
+
+    <!-- ==================== 視圖 1：選字板面（字卡牆） ==================== -->
+    <section id="gridView" class="flex-1 flex flex-col px-4 py-4 sm:px-6 sm:py-6 max-w-6xl w-full mx-auto fade-in">
+      <!-- 頂部可愛標題區與靜音按鈕 -->
+      <header class="relative text-center mb-4 sm:mb-5">
+        <button id="gridMuteBtn" type="button" aria-label="切換音效"
+          class="btn-3d absolute right-0 top-0 h-11 px-3 rounded-2xl bg-white/90 border-2 border-[#EFE2D4] text-[#5C4D3F] font-bold text-sm flex items-center gap-1 shadow-[0_3px_0_#E2CEB8]">
+          <span class="mute-icon text-lg">🔔</span>
+          <span class="hidden sm:inline mute-text">音效開</span>
+        </button>
+
+        <div class="inline-flex items-center gap-2 bg-white/95 px-4 py-1.5 rounded-full shadow-sm border-2 border-[#F5E4D3] mb-2">
+          <span class="text-xl">🐰</span>
+          <span class="text-sm sm:text-base font-bold text-[#8A7562] tracking-wide">幼兒筆順小教室</span>
+          <span class="text-xl">🌈</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-[#4A3F35] tracking-wide">
+          快樂學筆順
+        </h1>
+        <p class="text-sm sm:text-base text-[#7D6E61] mt-1 font-medium">
+          點選大字卡，或輸入自定中文字，跟著彩虹顏色一筆一畫慢慢寫！
+        </p>
+      </header>
+
+      <!-- 自定中文字輸入列 -->
+      <div class="bg-white/95 rounded-3xl p-3 sm:p-4 border-2 border-[#F0DFCE] shadow-md mb-5 sm:mb-6">
+        <form id="customCharForm" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center">
+          <div class="relative flex-1">
+            <input
+              id="customCharInput"
+              type="text"
+              maxlength="10"
+              placeholder="輸入中文字（例如：陳、愛、陳小明）"
+              autocomplete="off"
+              class="w-full h-14 pl-4 pr-11 rounded-2xl bg-[#FFFBF5] border-2 border-[#E8D8C6] focus:border-[#FF924C] focus:outline-none text-lg sm:text-xl font-bold text-[#4A3F35] placeholder:text-[#B5A495] placeholder:font-medium transition-colors"
+            />
+            <button
+              id="clearInputBtn"
+              type="button"
+              aria-label="清除輸入"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#EFE2D4] text-[#7D6E61] flex items-center justify-center text-sm font-bold hover:bg-[#E5D3C0]"
+            >
+              ✕
+            </button>
+          </div>
+          <button
+            id="generateCustomBtn"
+            type="submit"
+            class="btn-3d h-14 px-6 rounded-2xl bg-[#FF924C] text-white font-black text-lg tracking-wide flex items-center justify-center gap-1.5 shadow-[0_5px_0_#D96E2C] border-2 border-[#FFB07C] whitespace-nowrap"
+          >
+            <span>生成筆順</span>
+            <span>✨</span>
+          </button>
+        </form>
+        <p class="text-xs sm:text-sm text-[#9C8B7B] mt-2 px-1 font-medium">
+          💡 支援繁體與簡體中文字！最多一次輸入 10 個字，會自動儲存在下方「我的自定字卡」。
+        </p>
+      </div>
+
+      <!-- 我的自定字卡區 -->
+      <div id="customSection" class="hidden mb-6 fade-in">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-lg sm:text-xl font-black text-[#4A3F35] flex items-center gap-1.5">
+            <span>⭐</span>
+            <span>我的自定字卡</span>
+          </h2>
+          <button
+            id="clearAllCustomBtn"
+            type="button"
+            class="btn-3d px-3.5 py-1.5 rounded-2xl bg-[#FFF0F0] border-2 border-[#FFC2C4] text-[#D63F44] text-xs sm:text-sm font-bold hover:bg-[#FFE3E3] shadow-[0_2px_0_#F5A3A6]"
+          >
+            清空全部
+          </button>
+        </div>
+        <div id="customCharGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3 sm:gap-4"></div>
+      </div>
+
+      <!-- 常用字卡區標題 -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-lg sm:text-xl font-black text-[#4A3F35] flex items-center gap-1.5">
+          <span>📚</span>
+          <span>常用基礎字（<span id="presetCountText">69</span> 個・10 畫以下）</span>
+        </h2>
+      </div>
+
+      <!-- 字卡網格 (超大字體) -->
+      <main id="charGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3 sm:gap-4 flex-1 content-start pb-10"></main>
+    </section>
+
+    <!-- ==================== 視圖 2：筆順練習放大區 ==================== -->
+    <section id="practiceView" class="hidden flex-1 flex flex-col justify-between px-3 py-3 sm:px-6 sm:py-4 max-w-4xl w-full mx-auto fade-in">
+      <!-- 頂部導覽列 -->
+      <header class="flex items-center justify-between gap-2 mb-2">
+        <button id="backBtn" type="button"
+          class="btn-3d h-12 sm:h-14 px-3.5 sm:px-5 rounded-2xl bg-white border-2 border-[#E8D8C6] text-[#5C4D3F] font-bold text-sm sm:text-lg flex items-center gap-1 shadow-[0_4px_0_#E2CEB8] hover:bg-[#FFFDF9]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>返回選字</span>
+        </button>
+
+        <!-- 中間字資訊 -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-white/95 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl border-2 border-[#EFE2D4] shadow-sm">
+          <span id="headerChar" class="char-font text-3xl sm:text-4xl font-bold text-[#4A3F35]">大</span>
+          <div class="h-7 w-[2px] bg-[#EFE2D4]"></div>
+          <div class="text-sm sm:text-base font-bold text-[#7D6E61]">
+            共 <span id="headerTotalStrokes" class="text-[#FF595E]">3</span> 畫
+          </div>
+        </div>
+
+        <!-- 右側讀音與音效開關 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="langToggleBtn" type="button" aria-label="切換粵語或國語讀音"
+            class="btn-3d h-12 sm:h-14 px-2.5 sm:px-3.5 rounded-2xl bg-[#FFF4E0] border-2 border-[#FFD8A8] text-[#B86100] font-black text-xs sm:text-sm shadow-[0_4px_0_#FFC57D]">
+            粵
+          </button>
+          <button id="speakBtn" type="button" aria-label="朗讀國字"
+            class="btn-3d h-12 sm:h-14 px-3 sm:px-4 rounded-2xl bg-[#E8F5E9] border-2 border-[#B7E4C7] text-[#2D6A4F] font-bold text-base flex items-center gap-1 shadow-[0_4px_0_#95D5B2]">
+            <span class="text-xl">🔊</span>
+          </button>
+          <button id="practiceMuteBtn" type="button" aria-label="切換音效"
+            class="btn-3d h-12 sm:h-14 px-3 sm:px-3.5 rounded-2xl bg-white border-2 border-[#E8D8C6] text-[#5C4D3F] font-bold text-base shadow-[0_4px_0_#E2CEB8]">
+            <span class="mute-icon text-xl">🔔</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 進度條、彩色圓點與速度切換 -->
+      <div class="w-full max-w-xl mx-auto mb-2 text-center">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-bold text-[#6E5F52] mb-1.5 px-1">
+          <span id="stepText">第 0 / 3 畫</span>
+
+          <!-- 速度切換按鈕 -->
+          <div class="inline-flex items-center gap-1 bg-white/90 p-1 rounded-2xl border-2 border-[#EFE2D4] shadow-sm">
+            <button type="button" data-speed="3000" class="speed-btn btn-3d px-2.5 py-1 rounded-xl text-xs font-bold text-[#7D6E61] bg-[#FFF8F0] border border-transparent">
+              超慢 3.0s
+            </button>
+            <button type="button" data-speed="2200" class="speed-btn active btn-3d px-2.5 py-1 rounded-xl text-xs font-bold text-[#7D6E61] bg-[#FFF8F0] border border-transparent">
+              慢速 2.2s
+            </button>
+            <button type="button" data-speed="1400" class="speed-btn btn-3d px-2.5 py-1 rounded-xl text-xs font-bold text-[#7D6E61] bg-[#FFF8F0] border border-transparent">
+              適中 1.4s
+            </button>
+          </div>
+
+          <span id="currentColorBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs sm:text-sm bg-white border-2 border-[#EADBC8]">
+            <span id="currentColorDot" class="w-3 h-3 rounded-full bg-[#E2E2E2]"></span>
+            <span id="currentColorName">準備開始</span>
+          </span>
+        </div>
+        <div id="strokeDotsContainer" class="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[26px] flex-wrap"></div>
+      </div>
+
+      <!-- 中央主要區域：超大田字格 -->
+      <main class="flex-1 flex flex-col items-center justify-center my-1 relative">
+        <div id="tianZiGe" class="tian-zi-ge" role="button" tabindex="0" aria-label="點擊田字格顯示下一筆">
+          <svg class="diagonal-guides" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="6" y1="6" x2="94" y2="94" stroke="#F4EAE0" stroke-width="0.6" stroke-dasharray="2,2" />
+            <line x1="94" y1="6" x2="6" y2="94" stroke="#F4EAE0" stroke-width="0.6" stroke-dasharray="2,2" />
+          </svg>
+
+          <!-- 主要筆順 SVG 畫布 (hanzi-writer 標準座標 1024x1024，y軸需翻轉) -->
+          <svg id="charSvg" class="relative z-10 w-full h-full p-2 sm:p-3" viewBox="0 0 1024 1024">
+            <defs id="strokeDefs"></defs>
+            <g transform="scale(1, -1) translate(0, -900)">
+              <g id="outlineLayer"></g>
+              <g id="strokesLayer"></g>
+            </g>
+          </svg>
+
+          <!-- 載入中提示 -->
+          <div id="loadingOverlay" class="hidden absolute inset-0 z-20 bg-white/90 flex flex-col items-center justify-center gap-2 rounded-3xl">
+            <div class="text-4xl animate-bounce">🐼</div>
+            <p class="text-base font-bold text-[#7D6E61]">正在準備筆順…</p>
+          </div>
+
+          <!-- 載入失敗提示 -->
+          <div id="errorOverlay" class="hidden absolute inset-0 z-20 bg-white/95 flex flex-col items-center justify-center gap-3 p-4 text-center rounded-3xl">
+            <div class="text-4xl">😥</div>
+            <p id="errorTitle" class="text-base sm:text-lg font-bold text-[#C62828]">暫時無法載入筆順資料</p>
+            <button id="retryBtn" type="button"
+              class="btn-3d px-5 py-2.5 rounded-2xl bg-[#FF924C] text-white font-bold shadow-[0_4px_0_#D96E2C]">
+              再試一次
+            </button>
+          </div>
+        </div>
+
+        <p id="tapHint" class="tap-hint-pulse mt-2.5 text-sm sm:text-base font-bold text-[#9C8B7B]">
+          👆 點一下田字格，或按下方「下一筆」
+        </p>
+      </main>
+
+      <!-- 底部控制按鈕區 -->
+      <footer class="w-full max-w-xl mx-auto pt-2 pb-1 flex flex-col gap-2.5">
+        <!-- 超大主按鈕：下一筆 -->
+        <button id="nextStrokeBtn" type="button"
+          class="btn-3d w-full h-16 sm:h-18 rounded-3xl bg-[#FF595E] text-white font-black text-2xl sm:text-3xl tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_0_#D63F44] border-2 border-[#FF8589]">
+          <span>下一筆</span>
+          <span>▶</span>
+        </button>
+
+        <!-- 四顆輔助控制按鈕 -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <button id="prevStrokeBtn" type="button"
+            class="btn-3d h-14 sm:h-16 rounded-2xl bg-white border-2 border-[#E8D8C6] text-[#5C4D3F] font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-[0_4px_0_#E2CEB8]">
+            <span class="text-lg">⬅️</span>
+            <span>上一筆</span>
+          </button>
+          <button id="replayStrokeBtn" type="button"
+            class="btn-3d h-14 sm:h-16 rounded-2xl bg-white border-2 border-[#E8D8C6] text-[#5C4D3F] font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-[0_4px_0_#E2CEB8]">
+            <span class="text-lg">🔁</span>
+            <span>重播這筆</span>
+          </button>
+          <button id="autoPlayBtn" type="button"
+            class="btn-3d h-14 sm:h-16 rounded-2xl bg-[#FFF4E0] border-2 border-[#FFD8A8] text-[#B86100] font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-[0_4px_0_#FFC57D]">
+            <span id="autoPlayIcon" class="text-lg">⏯</span>
+            <span id="autoPlayText">自動播放</span>
+          </button>
+          <button id="resetBtn" type="button"
+            class="btn-3d h-14 sm:h-16 rounded-2xl bg-white border-2 border-[#E8D8C6] text-[#5C4D3F] font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-[0_4px_0_#E2CEB8]">
+            <span class="text-lg">🧹</span>
+            <span>重新開始</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 滿版平面可愛卡通風「好叻！」過關獎勵畫面 -->
+  <div id="rewardModal" class="hidden fixed inset-0 z-[110] bg-gradient-to-b from-[#FFF3C4]/98 via-[#FFE4EC]/98 to-[#E0F4FF]/98 backdrop-blur-sm flex flex-col items-center justify-center p-5 sm:p-8 overflow-hidden transition-opacity duration-300">
+    <div class="kid-pop flex flex-col items-center justify-center max-w-md w-full text-center">
+      <!-- 平面可愛卡通 SVG 插畫：紅撲撲臉頰的幼兒高舉大拇指給讚 + 笑臉大星星與愛心 -->
+      <svg class="w-64 h-64 sm:w-80 sm:h-80 drop-shadow-md mb-1" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="可愛幼兒舉大拇指讚好叻">
+        <!-- 背景柔和光圈 -->
+        <circle cx="160" cy="168" r="122" fill="#FFFFFF" fill-opacity="0.72" />
+        <circle cx="160" cy="168" r="100" fill="#FFF7D6" fill-opacity="0.85" />
+
+        <!-- 左上角笑臉大星星 -->
+        <g class="star-wiggle" style="transform-origin: 60px 76px;">
+          <path d="M60 36 L70 59 L95 62 L76 79 L81 104 L60 91 L39 104 L44 79 L25 62 L50 59 Z" fill="#FFD166" stroke="#F4A200" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="51" cy="70" r="3.5" fill="#5A3E1B"/>
+          <circle cx="69" cy="70" r="3.5" fill="#5A3E1B"/>
+          <path d="M53 80 Q60 86 67 80" stroke="#5A3E1B" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </g>
+
+        <!-- 右上角可愛粉紅愛心 -->
+        <g class="star-wiggle" style="transform-origin: 262px 78px; animation-delay: -0.6s;">
+          <path d="M262 104 C262 104 232 84 232 64 C232 52 242 44 252 44 C258 44 261 48 262 52 C263 48 266 44 272 44 C282 44 292 52 292 64 C292 84 262 104 262 104 Z" fill="#FF70A6" stroke="#E04A83" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="246" cy="59" rx="5" ry="3.5" transform="rotate(-30 246 59)" fill="#FFFFFF" fill-opacity="0.7"/>
+        </g>
+
+        <!-- 右下角小星星 -->
+        <path class="star-wiggle" style="transform-origin: 268px 236px; animation-delay: -1.1s;" d="M268 214 L274 227 L288 229 L278 238 L280 252 L268 245 L256 252 L258 238 L248 229 L262 227 Z" fill="#70D6FF" stroke="#1E96FC" stroke-width="3.5" stroke-linejoin="round"/>
+
+        <!-- 左下角小彩星 -->
+        <path class="star-wiggle" style="transform-origin: 54px 234px; animation-delay: -0.3s;" d="M54 218 L58 228 L69 229 L61 236 L63 247 L54 241 L45 247 L47 236 L39 229 L50 228 Z" fill="#80ED99" stroke="#38B000" stroke-width="3.5" stroke-linejoin="round"/>
+
+        <!-- 身體（圓滾滾吊帶褲/可愛上衣） -->
+        <path d="M108 268 C108 224 128 206 160 206 C192 206 212 224 212 268 Z" fill="#FF924C" stroke="#D96E2C" stroke-width="5" stroke-linejoin="round"/>
+        <!-- 衣領 -->
+        <path d="M140 208 Q160 228 180 208" fill="#FFFFFF" stroke="#D96E2C" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 左手（叉腰/開心擺動） -->
+        <path d="M114 232 C88 240 82 222 92 206" stroke="#FFE0C2" stroke-width="22" stroke-linecap="round"/>
+        <circle cx="92" cy="202" r="14" fill="#FFE0C2" stroke="#E0B088" stroke-width="4"/>
+
+        <!-- 右手（高舉大拇指比讚！） -->
+        <path d="M206 232 C230 226 242 204 240 176" stroke="#FFE0C2" stroke-width="24" stroke-linecap="round"/>
+        <!-- 比讚的手掌與大拇指 -->
+        <g transform="translate(216, 134)">
+          <rect x="10" y="20" width="32" height="30" rx="14" fill="#FFE0C2" stroke="#E0B088" stroke-width="4"/>
+          <path d="M16 24 C14 6 24 0 30 6 C35 11 30 22 30 24" fill="#FFE0C2" stroke="#E0B088" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 指縫線 -->
+          <path d="M31 28 H40 M31 36 H40" stroke="#E0B088" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <!-- 耳朵 -->
+        <circle cx="96" cy="156" r="16" fill="#FFE0C2" stroke="#E0B088" stroke-width="4"/>
+        <circle cx="224" cy="156" r="16" fill="#FFE0C2" stroke="#E0B088" stroke-width="4"/>
+
+        <!-- 頭髮（底層） -->
+        <ellipse cx="160" cy="136" rx="70" ry="64" fill="#5A3E2B"/>
+
+        <!-- 圓嘟嘟臉蛋 -->
+        <ellipse cx="160" cy="154" rx="64" ry="56" fill="#FFE0C2" stroke="#E0B088" stroke-width="4"/>
+
+        <!-- 瀏海（可愛童趣髮型） -->
+        <path d="M98 140 C104 94 134 80 160 80 C186 80 216 94 222 140 C210 120 198 118 186 130 C174 114 150 112 134 128 C122 116 108 122 98 140 Z" fill="#5A3E2B"/>
+        <!-- 頭頂呆毛 -->
+        <path d="M160 82 C156 60 174 52 178 66 C181 74 166 78 160 82 Z" fill="#5A3E2B"/>
+
+        <!-- 笑眯眯的眼睛 -->
+        <path d="M126 150 Q138 136 150 150" stroke="#4A3525" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M170 150 Q182 136 194 150" stroke="#4A3525" stroke-width="6" stroke-linecap="round" fill="none"/>
+
+        <!-- 紅撲撲臉頰 -->
+        <ellipse cx="118" cy="166" rx="14" ry="9" fill="#FF99AC" fill-opacity="0.72"/>
+        <ellipse cx="202" cy="166" rx="14" ry="9" fill="#FF99AC" fill-opacity="0.72"/>
+
+        <!-- 超開心大笑容 -->
+        <path d="M140 170 Q160 196 180 170 Z" fill="#FF595E" stroke="#C63A3F" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M149 178 Q160 186 171 178" fill="#FF99AC"/>
+      </svg>
+
+      <!-- 超大可愛「好叻！」標題 -->
+      <p id="rewardModalText" class="text-xl sm:text-2xl font-black text-[#5C4D3F] bg-white/85 px-6 py-2 rounded-full border-2 border-[#FFD166] shadow-sm mb-2">
+        你寫好「大」字喇！
+      </p>
+      <p class="text-xs sm:text-sm font-bold text-[#8A7562] mb-5">
+        （點一下畫面即可關閉）
+      </p>
+
+      <!-- 兩個超大好按的按鈕 -->
+      <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+        <button id="modalReplayBtn" type="button"
+          class="btn-3d flex-1 h-16 rounded-3xl bg-white text-[#B86100] font-black text-xl shadow-[0_5px_0_#E5C287] border-2 border-[#FFD8A8]">
+          再玩一次 ↻
+        </button>
+        <button id="modalNextCharBtn" type="button"
+          class="btn-3d flex-1 h-16 rounded-3xl bg-[#52B788] text-white font-black text-xl shadow-[0_5px_0_#3A8D66] border-2 border-[#74C69D]">
+          下一個字 ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confettiLayer" class="pointer-events-none fixed inset-0 z-[105] overflow-hidden"></div>
+  <div id="toastContainer" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[130] flex flex-col items-center gap-2 w-[92vw] max-w-md"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== 1. 資料設定 ====================
+      const CUSTOM_STORAGE_KEY = 'toddler_stroke_custom_chars_v3';
+
+      // 69 個幼兒常用 10 筆畫以下中文字（涵蓋基礎、家庭、自然、動物、動作）
+      const CHAR_LIST = [
+        { char: '一', strokes: 1 }, { char: '二', strokes: 2 }, { char: '三', strokes: 3 },
+        { char: '十', strokes: 2 }, { char: '人', strokes: 2 }, { char: '大', strokes: 3 },
+        { char: '小', strokes: 3 }, { char: '口', strokes: 3 }, { char: '日', strokes: 4 },
+        { char: '月', strokes: 4 }, { char: '水', strokes: 4 }, { char: '火', strokes: 4 },
+        { char: '木', strokes: 4 }, { char: '土', strokes: 3 }, { char: '山', strokes: 3 },
+        { char: '石', strokes: 5 }, { char: '田', strokes: 5 }, { char: '手', strokes: 4 },
+        { char: '足', strokes: 7 }, { char: '目', strokes: 5 }, { char: '心', strokes: 4 },
+        { char: '上', strokes: 3 }, { char: '下', strokes: 3 }, { char: '中', strokes: 4 },
+        { char: '左', strokes: 5 }, { char: '右', strokes: 5 }, { char: '天', strokes: 4 },
+        { char: '地', strokes: 6 }, { char: '父', strokes: 4 }, { char: '母', strokes: 5 },
+        { char: '兄', strokes: 5 }, { char: '弟', strokes: 7 }, { char: '姊', strokes: 8 },
+        { char: '妹', strokes: 8 }, { char: '你', strokes: 7 }, { char: '我', strokes: 7 },
+        { char: '他', strokes: 5 }, { char: '好', strokes: 6 }, { char: '花', strokes: 8 },
+        { char: '草', strokes: 9 }, { char: '羊', strokes: 6 }, { char: '牛', strokes: 4 },
+        { char: '馬', strokes: 10 }, { char: '車', strokes: 7 }, { char: '門', strokes: 8 },
+        { char: '雨', strokes: 8 }, { char: '風', strokes: 9 }, { char: '星', strokes: 9 },
+        { char: '光', strokes: 6 }, { char: '書', strokes: 10 }, { char: '吃', strokes: 6 },
+        { char: '走', strokes: 7 }, { char: '笑', strokes: 10 }, { char: '哭', strokes: 10 },
+        { char: '來', strokes: 8 }, { char: '去', strokes: 5 }, { char: '七', strokes: 2 },
+        { char: '八', strokes: 2 }, { char: '九', strokes: 2 }, { char: '五', strokes: 4 },
+        { char: '六', strokes: 4 }, { char: '女', strokes: 3 }, { char: '子', strokes: 3 },
+        { char: '耳', strokes: 6 }, { char: '白', strokes: 5 }, { char: '正', strokes: 5 },
+        { char: '青', strokes: 8 }, { char: '紅', strokes: 9 }, { char: '家', strokes: 10 }
+      ];
+
+      // 8 種鮮明但不刺眼的彩虹筆畫顏色
+      const STROKE_COLORS = [
+        { hex: '#FF595E', name: '紅色' },
+        { hex: '#FF924C', name: '橙色' },
+        { hex: '#FFCA3A', name: '黃色' },
+        { hex: '#52B788', name: '綠色' },
+        { hex: '#00BBF9', name: '青藍' },
+        { hex: '#1982C4', name: '藍色' },
+        { hex: '#6A4C93', name: '紫色' },
+        { hex: '#FF70A6', name: '粉紅' }
+      ];
+
+      // 字卡馬卡龍配色主題
+      const CARD_THEMES = [
+        { bg: '#FFF0F0', border: '#FFC2C4', shadow: '#F5A3A6', badge: '#FF595E' },
+        { bg: '#FFF5EB', border: '#FFD1A6', shadow: '#F5B882', badge: '#FF924C' },
+        { bg: '#FFFCEB', border: '#FFE899', shadow: '#F2D26B', badge: '#D99100' },
+        { bg: '#EEFBF3', border: '#B2E5C6', shadow: '#8CD1A8', badge: '#3B9A6B' },
+        { bg: '#EDF6FF', border: '#B3D8FF', shadow: '#85BFF7', badge: '#1982C4' },
+        { bg: '#F4F0FF', border: '#D4C2FF', shadow: '#B59DF0', badge: '#6A4C93' }
+      ];
+
+      // ==================== 2. 狀態管理 ====================
+      const state = {
+        currentChar: '',
+        currentListType: 'preset',
+        charIndex: 0,
+        customChars: [],
+        charData: null,
+        charDataCache: {},
+        totalStrokes: 0,
+        currentStep: 0,
+        strokeDurationMs: 2200, // 預設慢速 2.2 秒
+        speechLang: 'zh-HK',    // 粵語 zh-HK / 國語 zh-TW
+        isMuted: false,
+        isAutoPlaying: false,
+        autoPlayTimer: null,
+        strokeAnimRefs: [],
+        rewardAutoHideTimer: null,
+        isAnimating: false
+      };
+
+      // ==================== 3. DOM 元素參考 ====================
+      const gridView = document.getElementById('gridView');
+      const practiceView = document.getElementById('practiceView');
+      const charGrid = document.getElementById('charGrid');
+      const presetCountText = document.getElementById('presetCountText');
+
+      const customCharForm = document.getElementById('customCharForm');
+      const customCharInput = document.getElementById('customCharInput');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const generateCustomBtn = document.getElementById('generateCustomBtn');
+      const customSection = document.getElementById('customSection');
+      const customCharGrid = document.getElementById('customCharGrid');
+      const clearAllCustomBtn = document.getElementById('clearAllCustomBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      const gridMuteBtn = document.getElementById('gridMuteBtn');
+      const practiceMuteBtn = document.getElementById('practiceMuteBtn');
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const backBtn = document.getElementById('backBtn');
+      const speakBtn = document.getElementById('speakBtn');
+      const headerChar = document.getElementById('headerChar');
+      const headerTotalStrokes = document.getElementById('headerTotalStrokes');
+      const stepText = document.getElementById('stepText');
+      const currentColorDot = document.getElementById('currentColorDot');
+      const currentColorName = document.getElementById('currentColorName');
+      const strokeDotsContainer = document.getElementById('strokeDotsContainer');
+      const tianZiGe = document.getElementById('tianZiGe');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const errorOverlay = document.getElementById('errorOverlay');
+      const errorTitle = document.getElementById('errorTitle');
+      const retryBtn = document.getElementById('retryBtn');
+      const strokeDefs = document.getElementById('strokeDefs');
+      const outlineLayer = document.getElementById('outlineLayer');
+      const strokesLayer = document.getElementById('strokesLayer');
+      const tapHint = document.getElementById('tapHint');
+
+      const nextStrokeBtn = document.getElementById('nextStrokeBtn');
+      const prevStrokeBtn = document.getElementById('prevStrokeBtn');
+      const replayStrokeBtn = document.getElementById('replayStrokeBtn');
+      const autoPlayBtn = document.getElementById('autoPlayBtn');
+      const autoPlayIcon = document.getElementById('autoPlayIcon');
+      const autoPlayText = document.getElementById('autoPlayText');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const rewardModal = document.getElementById('rewardModal');
+      const rewardModalText = document.getElementById('rewardModalText');
+      const modalNextCharBtn = document.getElementById('modalNextCharBtn');
+      const modalReplayBtn = document.getElementById('modalReplayBtn');
+      const confettiLayer = document.getElementById('confettiLayer');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      // ==================== 4. 可愛 Web Audio 音效 ====================
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playStrokeDing(stepIndex) {
+        if (state.isMuted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
+          const freq = notes[stepIndex % notes.length];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        } catch (e) {}
+      }
+
+      function playWinFanfare() {
+        if (state.isMuted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const melody = [
+            { f: 523.25, t: 0, d: 0.14 },
+            { f: 659.25, t: 0.14, d: 0.14 },
+            { f: 783.99, t: 0.28, d: 0.16 },
+            { f: 1046.5, t: 0.46, d: 0.42 }
+          ];
+          melody.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.f, ctx.currentTime + n.t);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + n.t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.t);
+            osc.stop(ctx.currentTime + n.t + n.d + 0.04);
+          });
+        } catch (e) {}
+      }
+
+      function updateMuteUI() {
+        const icon = state.isMuted ? '🔕' : '🔔';
+        const text = state.isMuted ? '已靜音' : '音效開';
+        document.querySelectorAll('.mute-icon').forEach((el) => (el.textContent = icon));
+        document.querySelectorAll('.mute-text').forEach((el) => (el.textContent = text));
+      }
+
+      function toggleMute() {
+        state.isMuted = !state.isMuted;
+        updateMuteUI();
+      }
+
+      // ==================== 5. Toast 與 localStorage ====================
+      function showToast(message, type = 'warning') {
+        const toast = document.createElement('div');
+        const styles =
+          type === 'success'
+            ? 'bg-[#E8F5E9] border-[#81C784] text-[#2E7D32]'
+            : type === 'error'
+            ? 'bg-[#FFEBEE] border-[#E57373] text-[#C62828]'
+            : 'bg-[#FFF8E1] border-[#FFD54F] text-[#8D6E00]';
+
+        toast.className = `pop-in px-4 py-2.5 rounded-2xl border-2 shadow-md font-bold text-sm sm:text-base text-center ${styles}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      function loadCustomCharsFromStorage() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.customChars = parsed.filter(
+              (item) => item && typeof item.char === 'string' && item.char.length === 1
+            );
+          }
+        } catch (err) {
+          state.customChars = [];
+        }
+      }
+
+      function saveCustomCharsToStorage() {
+        try {
+          localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(state.customChars));
+        } catch (err) {}
+      }
+
+      // ==================== 6. 渲染字卡牆 ====================
+      function renderCustomGrid() {
+        if (state.customChars.length === 0) {
+          customSection.classList.add('hidden');
+          customCharGrid.innerHTML = '';
+          return;
+        }
+
+        customSection.classList.remove('hidden');
+        customCharGrid.innerHTML = '';
+
+        state.customChars.forEach((item, index) => {
+          const theme = CARD_THEMES[(index + 2) % CARD_THEMES.length];
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-3d w-full relative flex flex-col items-center justify-center rounded-3xl border-2 aspect-square p-2';
+          btn.style.backgroundColor = theme.bg;
+          btn.style.borderColor = theme.border;
+          btn.style.boxShadow = `0 5px 0 ${theme.shadow}`;
+          btn.setAttribute('aria-label', `自定字 ${item.char}`);
+
+          const strokeLabel = item.strokes ? `${item.strokes} 畫` : '自定字';
+          btn.innerHTML = `
+            <span class="char-font text-5xl sm:text-6xl font-bold text-[#4A3F35] leading-none mb-1.5">${item.char}</span>
+            <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/95" style="color: ${theme.badge}">
+              ${strokeLabel}
+            </span>
+          `;
+          btn.addEventListener('click', () => openPracticeByChar(item.char, 'custom', index));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', `刪除 ${item.char}`);
+          delBtn.className = 'absolute -top-1.5 -right-1.5 z-10 w-7 h-7 rounded-full bg-white border-2 border-[#FFC2C4] text-[#D63F44] text-xs font-black flex items-center justify-center shadow-sm hover:bg-[#FFF0F0]';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.customChars.splice(index, 1);
+            saveCustomCharsToStorage();
+            renderCustomGrid();
+          });
+
+          wrapper.appendChild(btn);
+          wrapper.appendChild(delBtn);
+          customCharGrid.appendChild(wrapper);
+        });
+      }
+
+      function renderCharGrid() {
+        presetCountText.textContent = String(CHAR_LIST.length);
+        charGrid.innerHTML = '';
+        CHAR_LIST.forEach((item, index) => {
+          const theme = CARD_THEMES[index % CARD_THEMES.length];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-3d relative flex flex-col items-center justify-center rounded-3xl border-2 aspect-square p-2';
+          btn.style.backgroundColor = theme.bg;
+          btn.style.borderColor = theme.border;
+          btn.style.boxShadow = `0 5px 0 ${theme.shadow}`;
+          btn.setAttribute('aria-label', `${item.char}，${item.strokes}畫`);
+
+          btn.innerHTML = `
+            <span class="char-font text-5xl sm:text-6xl font-bold text-[#4A3F35] leading-none mb-1.5">${item.char}</span>
+            <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/95" style="color: ${theme.badge}">
+              ${item.strokes} 畫
+            </span>
+          `;
+
+          btn.addEventListener('click', () => openPracticeByChar(item.char, 'preset', index));
+          charGrid.appendChild(btn);
+        });
+      }
+
+      // ==================== 7. 載入繁簡筆順資料（確保不跳錯字） ====================
+      async function fetchCharDataSafe(char) {
+        if (state.charDataCache[char]) return state.charDataCache[char];
+
+        const encoded = encodeURIComponent(char);
+        const cdnUrl = `https://cdn.jsdelivr.net/npm/hanzi-writer-data@latest/${encoded}.json`;
+
+        try {
+          const res = await fetch(cdnUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.strokes) && Array.isArray(data.medians)) {
+              state.charDataCache[char] = data;
+              return data;
+            }
+          }
+        } catch (err) {}
+
+        if (typeof HanziWriter !== 'undefined' && HanziWriter.loadCharacterData) {
+          const data = await HanziWriter.loadCharacterData(char);
+          if (data && Array.isArray(data.strokes) && Array.isArray(data.medians)) {
+            state.charDataCache[char] = data;
+            return data;
+          }
+        }
+
+        throw new Error(`找不到「${char}」的筆順資料`);
+      }
+
+      async function handleCustomSubmit(e) {
+        e.preventDefault();
+        const raw = customCharInput.value.trim();
+        const matched = raw.match(/[\u4e00-\u9fa5]/g);
+
+        if (!matched || matched.length === 0) {
+          showToast('請輸入至少一個中文字喔！（例如：陳、愛、陳小明）', 'warning');
+          customCharInput.focus();
+          return;
+        }
+
+        const uniqueChars = [...new Set(matched)].slice(0, 10);
+        generateCustomBtn.disabled = true;
+        const originalBtnHtml = generateCustomBtn.innerHTML;
+        generateCustomBtn.innerHTML = '<span>產生中...</span>';
+
+        try {
+          const validEntries = [];
+          const missingChars = [];
+
+          for (const ch of uniqueChars) {
+            try {
+              const data = await fetchCharDataSafe(ch);
+              validEntries.push({ char: ch, strokes: data.strokes.length });
+            } catch (err) {
+              missingChars.push(ch);
+            }
+          }
+
+          if (missingChars.length > 0) {
+            showToast(`找不到「${missingChars.join('、')}」的筆順資料，請試試其他中文字`, 'error');
+          }
+
+          if (validEntries.length === 0) return;
+
+          const existingMap = new Map(state.customChars.map((item) => [item.char, item]));
+          validEntries.forEach((entry) => existingMap.delete(entry.char));
+          state.customChars = [...validEntries, ...Array.from(existingMap.values())].slice(0, 24);
+
+          saveCustomCharsToStorage();
+          renderCustomGrid();
+
+          customCharInput.value = '';
+          clearInputBtn.classList.add('hidden');
+
+          if (validEntries.length > 1) {
+            showToast(`已加入 ${validEntries.length} 個自定字卡 ✨`, 'success');
+          }
+
+          // 直接顯示剛剛輸入的第一個字本身
+          await openPracticeByChar(validEntries[0].char, 'custom', 0);
+        } finally {
+          generateCustomBtn.disabled = false;
+          generateCustomBtn.innerHTML = originalBtnHtml;
+        }
+      }
+
+      // ==================== 8. 切換視圖與載入國字 ====================
+      async function openPracticeByChar(targetChar, listType = 'preset', index = 0) {
+        stopAutoPlay();
+        hideRewardModal();
+        state.currentListType = listType;
+        state.charIndex = index;
+        state.currentChar = targetChar;
+
+        gridView.classList.add('hidden');
+        practiceView.classList.remove('hidden');
+
+        headerChar.textContent = targetChar;
+        headerTotalStrokes.textContent = '...';
+        resetOverlays();
+        showLoading(true);
+
+        await loadAndRenderCharacter(targetChar);
+      }
+
+      function backToGrid() {
+        stopAutoPlay();
+        hideRewardModal();
+        practiceView.classList.add('hidden');
+        gridView.classList.remove('hidden');
+        renderCustomGrid();
+      }
+
+      function resetOverlays() {
+        errorOverlay.classList.add('hidden');
+        loadingOverlay.classList.add('hidden');
+      }
+
+      function showLoading(show) {
+        loadingOverlay.classList.toggle('hidden', !show);
+      }
+
+      function showError(show, charName = '') {
+        if (show && charName) {
+          errorTitle.textContent = `暫時無法載入「${charName}」的筆順資料`;
+        }
+        errorOverlay.classList.toggle('hidden', !show);
+      }
+
+      async function loadAndRenderCharacter(char) {
+        try {
+          const data = await fetchCharDataSafe(char);
+          state.charData = data;
+          state.totalStrokes = data.strokes.length;
+          state.currentStep = 0;
+
+          headerChar.textContent = char;
+          headerTotalStrokes.textContent = String(state.totalStrokes);
+          buildCharacterSVG(data);
+          renderProgressDots();
+          updateUIState();
+          showLoading(false);
+        } catch (err) {
+          showLoading(false);
+          showError(true, char);
+        }
+      }
+
+      // ==================== 9. SVG ClipPath + Median 慢速彩虹筆畫 ====================
+      function buildMedianPathD(medianPoints) {
+        if (!medianPoints || medianPoints.length === 0) return '';
+        let d = `M ${medianPoints[0][0]} ${medianPoints[0][1]}`;
+        for (let i = 1; i < medianPoints.length; i++) {
+          d += ` L ${medianPoints[i][0]} ${medianPoints[i][1]}`;
+        }
+        return d;
+      }
+
+      function buildCharacterSVG(data) {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        strokeDefs.innerHTML = '';
+        outlineLayer.innerHTML = '';
+        strokesLayer.innerHTML = '';
+        state.strokeAnimRefs = [];
+
+        data.strokes.forEach((strokePathD, i) => {
+          const color = STROKE_COLORS[i % STROKE_COLORS.length].hex;
+
+          // 淺灰色底圖輪廓
+          const outlinePath = document.createElementNS(SVG_NS, 'path');
+          outlinePath.setAttribute('d', strokePathD);
+          outlinePath.setAttribute('fill', '#E5E5E5');
+          outlineLayer.appendChild(outlinePath);
+
+          // 獨立 clipPath
+          const clipId = `stroke-clip-${i}`;
+          const clipPath = document.createElementNS(SVG_NS, 'clipPath');
+          clipPath.setAttribute('id', clipId);
+          const clipShape = document.createElementNS(SVG_NS, 'path');
+          clipShape.setAttribute('d', strokePathD);
+          clipPath.appendChild(clipShape);
+          strokeDefs.appendChild(clipPath);
+
+          // 中線繪製層
+          const group = document.createElementNS(SVG_NS, 'g');
+          group.setAttribute('clip-path', `url(#${clipId})`);
+
+          const medianPath = document.createElementNS(SVG_NS, 'path');
+          medianPath.setAttribute('d', buildMedianPathD(data.medians[i]));
+          medianPath.setAttribute('fill', 'none');
+          medianPath.setAttribute('stroke', color);
+          medianPath.setAttribute('stroke-width', '200');
+          medianPath.setAttribute('stroke-linecap', 'round');
+          medianPath.setAttribute('stroke-linejoin', 'round');
+
+          group.appendChild(medianPath);
+          strokesLayer.appendChild(group);
+
+          const totalLen = medianPath.getTotalLength ? medianPath.getTotalLength() : 1000;
+          const safeLen = Math.ceil(totalLen) + 40;
+          medianPath.style.strokeDasharray = `${safeLen} ${safeLen}`;
+          medianPath.style.strokeDashoffset = `${safeLen}`;
+          medianPath.style.transition = 'none';
+          medianPath.style.opacity = '0';
+
+          state.strokeAnimRefs.push({ path: medianPath, length: safeLen, rawLength: Math.max(totalLen, 1) });
+        });
+      }
+
+      // 依筆畫長度動態調整時間：短筆畫拉長地板時間避免閃過，長筆畫設上限避免過慢
+      function getStrokeDurationMs(index, baseDurationMs = state.strokeDurationMs) {
+        const ref = state.strokeAnimRefs[index];
+        const speedFactor = baseDurationMs / 2200; // 3000->1.36, 2200->1.0, 1400->0.64
+        const referenceLength = 420;
+        const rawLen = ref ? ref.rawLength : referenceLength;
+
+        // 短筆畫用較高次方拉長（例如點/短撇），長筆畫收斂成長度比例
+        const ratio = rawLen / referenceLength;
+        const lengthFactor = ratio < 1
+          ? Math.pow(ratio, 0.35)
+          : Math.min(1.35, 0.85 + 0.35 * Math.pow(ratio, 0.55));
+
+        const minMs = Math.round(950 * Math.max(0.75, speedFactor));
+        const maxMs = Math.round(3100 * speedFactor);
+        const computed = Math.round(baseDurationMs * lengthFactor);
+        return Math.max(minMs, Math.min(maxMs, computed));
+      }
+
+      function animateSingleStroke(index, durationMs = state.strokeDurationMs) {
+        return new Promise((resolve) => {
+          const ref = state.strokeAnimRefs[index];
+          if (!ref) {
+            resolve();
+            return;
+          }
+
+          state.isAnimating = true;
+          const { path, length } = ref;
+          const actualDurationMs = getStrokeDurationMs(index, durationMs);
+
+          path.style.transition = 'none';
+          path.style.opacity = '1';
+          path.style.strokeDashoffset = `${length}`;
+          path.getBoundingClientRect();
+
+          requestAnimationFrame(() => {
+            path.style.transition = `stroke-dashoffset ${actualDurationMs}ms linear`;
+            path.style.strokeDashoffset = '0';
+          });
+
+          setTimeout(() => {
+            state.isAnimating = false;
+            resolve();
+          }, actualDurationMs + 40);
+        });
+      }
+
+      function animateSingleStroke(index, durationMs = state.strokeDurationMs) {
+        return new Promise((resolve) => {
+          const ref = state.strokeAnimRefs[index];
+          if (!ref) {
+            resolve();
+            return;
+          }
+
+          state.isAnimating = true;
+          const { path, length } = ref;
+
+          path.style.transition = 'none';
+          path.style.opacity = '1';
+          path.style.strokeDashoffset = `${length}`;
+          path.getBoundingClientRect();
+
+          requestAnimationFrame(() => {
+            path.style.transition = `stroke-dashoffset ${durationMs}ms linear`;
+            path.style.strokeDashoffset = '0';
+          });
+
+          setTimeout(() => {
+            state.isAnimating = false;
+            resolve();
+          }, durationMs + 40);
+        });
+      }
+
+      function setStrokeInstant(index, visible) {
+        const ref = state.strokeAnimRefs[index];
+        if (!ref) return;
+        const { path, length } = ref;
+        path.style.transition = 'none';
+        if (visible) {
+          path.style.opacity = '1';
+          path.style.strokeDashoffset = '0';
+        } else {
+          path.style.opacity = '0';
+          path.style.strokeDashoffset = `${length}`;
+        }
+      }
+
+      // ==================== 10. 單筆輕微回饋（不跳鼓勵文字，讓幼兒專心看筆順） ====================
+      function triggerMiniReward(stepIndex) {
+        // 僅保留輕快提示音與極輕微的田字格確認動畫
+        playStrokeDing(stepIndex);
+        tianZiGe.classList.remove('stroke-pop');
+        void tianZiGe.offsetWidth;
+        tianZiGe.classList.add('stroke-pop');
+      }
+
+      // ==================== 11. 進度與操作邏輯 ====================
+      function renderProgressDots() {
+        strokeDotsContainer.innerHTML = '';
+        for (let i = 0; i < state.totalStrokes; i++) {
+          const dot = document.createElement('span');
+          const color = STROKE_COLORS[i % STROKE_COLORS.length].hex;
+          dot.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all duration-300 border-2';
+          dot.textContent = String(i + 1);
+          dot.style.borderColor = '#E2D4C5';
+          dot.style.backgroundColor = '#FFFFFF';
+          dot.style.color = '#B09E8E';
+          dot.dataset.color = color;
+          strokeDotsContainer.appendChild(dot);
+        }
+      }
+
+      function updateUIState() {
+        stepText.textContent = `第 ${state.currentStep} / ${state.totalStrokes} 畫`;
+
+        const dots = strokeDotsContainer.querySelectorAll('span');
+        dots.forEach((dot, idx) => {
+          if (idx < state.currentStep) {
+            const c = dot.dataset.color;
+            dot.style.backgroundColor = c;
+            dot.style.borderColor = c;
+            dot.style.color = '#FFFFFF';
+            dot.style.transform = idx === state.currentStep - 1 ? 'scale(1.18)' : 'scale(1)';
+          } else {
+            dot.style.backgroundColor = '#FFFFFF';
+            dot.style.borderColor = '#E2D4C5';
+            dot.style.color = '#B09E8E';
+            dot.style.transform = 'scale(1)';
+          }
+        });
+
+        if (state.currentStep === 0) {
+          currentColorDot.style.backgroundColor = '#E2E2E2';
+          currentColorName.textContent = '準備開始';
+        } else {
+          const cObj = STROKE_COLORS[(state.currentStep - 1) % STROKE_COLORS.length];
+          currentColorDot.style.backgroundColor = cObj.hex;
+          currentColorName.textContent = `第 ${state.currentStep} 畫・${cObj.name}`;
+        }
+
+        prevStrokeBtn.disabled = state.currentStep <= 0;
+        replayStrokeBtn.disabled = state.currentStep <= 0;
+        nextStrokeBtn.disabled = state.currentStep >= state.totalStrokes && !state.isAutoPlaying;
+        resetBtn.disabled = state.currentStep <= 0 && !state.isAutoPlaying;
+
+        const isDone = state.totalStrokes > 0 && state.currentStep >= state.totalStrokes;
+        tianZiGe.classList.toggle('completed', isDone);
+      }
+
+      async function handleNextStroke() {
+        if (!state.charData || state.isAnimating) return;
+        if (state.currentStep >= state.totalStrokes) return;
+
+        const strokeIdx = state.currentStep;
+        state.currentStep += 1;
+        updateUIState();
+
+        await animateSingleStroke(strokeIdx, state.strokeDurationMs);
+
+        if (state.currentStep >= state.totalStrokes) {
+          showRewardModal();
+        } else {
+          triggerMiniReward(strokeIdx);
+        }
+      }
+
+      function handlePrevStroke() {
+        stopAutoPlay();
+        hideRewardModal();
+        if (!state.charData || state.currentStep <= 0) return;
+        state.currentStep -= 1;
+        setStrokeInstant(state.currentStep, false);
+        updateUIState();
+      }
+
+      async function handleReplayStroke() {
+        stopAutoPlay();
+        if (!state.charData || state.currentStep <= 0 || state.isAnimating) return;
+        await animateSingleStroke(state.currentStep - 1, state.strokeDurationMs);
+      }
+
+      function handleReset() {
+        stopAutoPlay();
+        hideRewardModal();
+        if (!state.charData) return;
+        state.currentStep = 0;
+        for (let i = 0; i < state.totalStrokes; i++) {
+          setStrokeInstant(i, false);
+        }
+        updateUIState();
+      }
+
+      function toggleAutoPlay() {
+        if (state.isAutoPlaying) stopAutoPlay();
+        else startAutoPlay();
+      }
+
+      async function startAutoPlay() {
+        if (!state.charData) return;
+        hideRewardModal();
+        state.isAutoPlaying = true;
+        autoPlayIcon.textContent = '⏸';
+        autoPlayText.textContent = '暫停';
+
+        if (state.currentStep >= state.totalStrokes) {
+          state.currentStep = 0;
+          for (let i = 0; i < state.totalStrokes; i++) {
+            setStrokeInstant(i, false);
+          }
+          updateUIState();
+        }
+
+        while (state.isAutoPlaying && state.currentStep < state.totalStrokes) {
+          const idx = state.currentStep;
+          state.currentStep += 1;
+          updateUIState();
+          await animateSingleStroke(idx, state.strokeDurationMs);
+
+          if (!state.isAutoPlaying) break;
+          if (state.currentStep < state.totalStrokes) {
+            triggerMiniReward(idx);
+          }
+
+          await new Promise((r) => {
+            state.autoPlayTimer = setTimeout(r, 420);
+          });
+        }
+
+        const finished = state.currentStep >= state.totalStrokes;
+        stopAutoPlay();
+        if (finished) showRewardModal();
+      }
+
+      function stopAutoPlay() {
+        state.isAutoPlaying = false;
+        if (state.autoPlayTimer) {
+          clearTimeout(state.autoPlayTimer);
+          state.autoPlayTimer = null;
+        }
+        autoPlayIcon.textContent = '⏯';
+        autoPlayText.textContent = '自動播放';
+      }
+
+      // ==================== 12. 過關獎勵彈窗、紙屑與朗讀 ====================
+      function showRewardModal() {
+        clearRewardAutoHideTimer();
+        playWinFanfare();
+        launchConfetti();
+        rewardModalText.textContent = `你寫好「${state.currentChar}」字喇！`;
+        tapHint.classList.add('hidden');
+        rewardModal.style.opacity = '1';
+        rewardModal.classList.remove('hidden');
+
+        // 彈出後自動淡出消失，讓畫面回到可繼續操作狀態
+        state.rewardAutoHideTimer = setTimeout(() => {
+          hideRewardModal();
+        }, 2800);
+      }
+
+      function clearRewardAutoHideTimer() {
+        if (state.rewardAutoHideTimer) {
+          clearTimeout(state.rewardAutoHideTimer);
+          state.rewardAutoHideTimer = null;
+        }
+      }
+
+      function hideRewardModal() {
+        clearRewardAutoHideTimer();
+        rewardModal.classList.add('hidden');
+        rewardModal.style.opacity = '';
+        tapHint.classList.remove('hidden');
+      }
+
+      function launchConfetti() {
+        const colors = STROKE_COLORS.map((c) => c.hex);
+        for (let i = 0; i < 42; i++) {
+          const el = document.createElement('span');
+          el.className = 'confetti-piece';
+          if (Math.random() < 0.35) {
+            el.textContent = Math.random() < 0.5 ? '⭐' : '🎉';
+            el.style.fontSize = `${18 + Math.random() * 14}px`;
+          } else {
+            el.style.width = `${9 + Math.random() * 8}px`;
+            el.style.height = `${9 + Math.random() * 10}px`;
+            el.style.borderRadius = Math.random() < 0.5 ? '50%' : '3px';
+            el.style.backgroundColor = colors[i % colors.length];
+          }
+          el.style.left = `${Math.random() * 100}vw`;
+          const duration = 1.8 + Math.random() * 1.4;
+          el.style.animationDuration = `${duration}s`;
+          el.style.animationDelay = `${Math.random() * 0.4}s`;
+          confettiLayer.appendChild(el);
+          setTimeout(() => el.remove(), (duration + 0.6) * 1000);
+        }
+      }
+
+      function speakChar(char) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(char);
+        utter.rate = 0.78;
+        utter.pitch = 1.1;
+        utter.lang = state.speechLang;
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice =
+          voices.find((v) => v.lang === state.speechLang) ||
+          voices.find((v) => v.lang.startsWith('zh'));
+        if (preferredVoice) utter.voice = preferredVoice;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function goToNextChar() {
+        hideRewardModal();
+        const targetList = state.currentListType === 'custom' ? state.customChars : CHAR_LIST;
+        if (!targetList || targetList.length === 0) return;
+        const nextIndex = (state.charIndex + 1) % targetList.length;
+        openPracticeByChar(targetList[nextIndex].char, state.currentListType, nextIndex);
+      }
+
+      // ==================== 13. 事件綁定 ====================
+      customCharForm.addEventListener('submit', handleCustomSubmit);
+      customCharInput.addEventListener('input', () => {
+        clearInputBtn.classList.toggle('hidden', customCharInput.value.length === 0);
+      });
+      clearInputBtn.addEventListener('click', () => {
+        customCharInput.value = '';
+        clearInputBtn.classList.add('hidden');
+        customCharInput.focus();
+      });
+      clearAllCustomBtn.addEventListener('click', () => {
+        state.customChars = [];
+        saveCustomCharsToStorage();
+        renderCustomGrid();
+        showToast('已清空自定字卡', 'warning');
+      });
+
+      gridMuteBtn.addEventListener('click', toggleMute);
+      practiceMuteBtn.addEventListener('click', toggleMute);
+
+      langToggleBtn.addEventListener('click', () => {
+        state.speechLang = state.speechLang === 'zh-HK' ? 'zh-TW' : 'zh-HK';
+        langToggleBtn.textContent = state.speechLang === 'zh-HK' ? '粵' : '國';
+        speakChar(state.currentChar);
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speedBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.strokeDurationMs = Number(btn.dataset.speed) || 2200;
+        });
+      });
+
+      backBtn.addEventListener('click', backToGrid);
+      speakBtn.addEventListener('click', () => speakChar(state.currentChar));
+      retryBtn.addEventListener('click', () => openPracticeByChar(state.currentChar, state.currentListType, state.charIndex));
+
+      nextStrokeBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        handleNextStroke();
+      });
+
+      tianZiGe.addEventListener('click', () => {
+        if (!errorOverlay.classList.contains('hidden') || !loadingOverlay.classList.contains('hidden')) return;
+        stopAutoPlay();
+        handleNextStroke();
+      });
+
+      tianZiGe.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          stopAutoPlay();
+          handleNextStroke();
+        }
+      });
+      modalNextCharBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToNextChar();
+      });
+      modalReplayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleReset();
+      });
+      rewardModal.addEventListener('click', () => {
+        hideRewardModal();
+      });
+
+      // 初始化
+      loadCustomCharsFromStorage();
+      renderCustomGrid();
+      renderCharGrid();
+      updateMuteUI();
+    })();
+  </script>
+</body>
+</html>
