@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>快樂學筆順 — 幼兒彩色中文筆順練習</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 hanzi-writer 以讀取準確的筆畫路徑與中線資料 -->
+  <!-- 引入 hanzi-writer -->
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -42,7 +42,7 @@
       flex-direction: column;
     }
 
-    /* 楷書/襯線體用於字卡漢字顯示，筆畫更清晰 */
+    /* 楷書/襯線體用於字卡漢字顯示，筆畫結構更清晰 */
     .char-font {
       font-family: 'Kaiti TC', 'DFKai-SB', 'BiauKai', 'Noto Serif TC', serif;
     }
@@ -71,7 +71,7 @@
       box-shadow: 0 12px 28px rgba(139, 108, 79, 0.12), inset 0 2px 6px rgba(0, 0, 0, 0.03);
       aspect-ratio: 1 / 1;
       width: 100%;
-      max-width: min(76vw, 440px, 50dvh);
+      max-width: min(82vw, 460px, 52dvh);
       margin: 0 auto;
       overflow: hidden;
       cursor: pointer;
@@ -93,7 +93,6 @@
       pointer-events: none;
       z-index: 1;
     }
-    /* 橫向虛線 */
     .tian-zi-ge::before {
       top: 50%;
       left: 4%;
@@ -102,7 +101,6 @@
       border-top: 2px dashed #EBDCCF;
       transform: translateY(-50%);
     }
-    /* 直向虛線 */
     .tian-zi-ge::after {
       left: 50%;
       top: 4%;
@@ -112,7 +110,6 @@
       transform: translateX(-50%);
     }
 
-    /* 對角線極淡參考線 */
     .diagonal-guides {
       position: absolute;
       inset: 0;
@@ -129,38 +126,27 @@
       animation: confettiFall linear forwards;
     }
     @keyframes confettiFall {
-      0% {
-        transform: translateY(0) rotate(0deg) scale(1);
-        opacity: 1;
-      }
-      85% {
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(105dvh) rotate(720deg) scale(0.8);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(720deg) scale(0.8); opacity: 0; }
     }
 
-    /* 進場淡入動畫 */
     .fade-in {
-      animation: fadeIn 0.28s ease-out;
+      animation: fadeIn 0.25s ease-out;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 完成彈跳提示 */
     .pop-in {
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes popIn {
       0% { transform: scale(0.75); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* 輕輕提示點擊的脈動動畫 */
     .tap-hint-pulse {
       animation: tapPulse 2s ease-in-out infinite;
     }
@@ -169,10 +155,9 @@
       50% { transform: translateY(-3px); opacity: 1; }
     }
 
-    /* 橫向 iPad / 平板緊湊配置優化 */
     @media (min-width: 768px) and (max-height: 820px) {
       .tian-zi-ge {
-        max-width: min(44vw, 410px, 58dvh);
+        max-width: min(46vw, 420px, 58dvh);
       }
     }
   </style>
@@ -181,18 +166,18 @@
   <div class="app-container">
 
     <!-- ==================== 視圖 1：選字板面（字卡牆） ==================== -->
-    <section id="gridView" class="flex-1 flex flex-col px-4 py-4 sm:px-6 sm:py-6 max-w-5xl w-full mx-auto fade-in">
+    <section id="gridView" class="flex-1 flex flex-col px-4 py-4 sm:px-6 sm:py-6 max-w-6xl w-full mx-auto fade-in">
       <!-- 頂部標題區 -->
-      <header class="text-center mb-4 sm:mb-6">
+      <header class="text-center mb-4 sm:mb-5">
         <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border-2 border-[#F2E5D5] mb-2">
           <span class="text-xl">🌈</span>
           <span class="text-sm sm:text-base font-bold text-[#8A7562] tracking-wide">幼兒筆順小教室</span>
         </div>
-        <h1 class="text-2xl sm:text-4xl font-black text-[#4A3F35] tracking-wide">
+        <h1 class="text-3xl sm:text-4xl font-black text-[#4A3F35] tracking-wide">
           快樂學筆順
         </h1>
         <p class="text-sm sm:text-base text-[#7D6E61] mt-1 font-medium">
-          點選一個中文字，或輸入自定中文字，跟著彩虹顏色一筆一畫寫出來！
+          點選大字卡，或輸入自定中文字，跟著彩虹顏色一筆一畫寫出來！
         </p>
       </header>
 
@@ -203,16 +188,16 @@
             <input
               id="customCharInput"
               type="text"
-              maxlength="10"
-              placeholder="輸入中文字（例如：花、愛、陳小明）"
+              maxlength="12"
+              placeholder="輸入中文字（例如：陳、愛、陳小明）"
               autocomplete="off"
-              class="w-full h-12 sm:h-14 pl-4 pr-10 rounded-2xl bg-[#FFFBF5] border-2 border-[#E8D8C6] focus:border-[#FF924C] focus:outline-none text-base sm:text-lg font-bold text-[#4A3F35] placeholder:text-[#B5A495] placeholder:font-medium transition-colors"
+              class="w-full h-14 pl-4 pr-10 rounded-2xl bg-[#FFFBF5] border-2 border-[#E8D8C6] focus:border-[#FF924C] focus:outline-none text-lg sm:text-xl font-bold text-[#4A3F35] placeholder:text-[#B5A495] placeholder:font-medium transition-colors"
             />
             <button
               id="clearInputBtn"
               type="button"
               aria-label="清除輸入"
-              class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#EFE2D4] text-[#7D6E61] flex items-center justify-center text-sm font-bold hover:bg-[#E5D3C0]"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#EFE2D4] text-[#7D6E61] flex items-center justify-center text-sm font-bold hover:bg-[#E5D3C0]"
             >
               ✕
             </button>
@@ -220,54 +205,49 @@
           <button
             id="generateCustomBtn"
             type="submit"
-            class="btn-3d h-12 sm:h-14 px-5 sm:px-6 rounded-2xl bg-[#FF924C] text-white font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-1.5 shadow-[0_4px_0_#D96E2C] border-2 border-[#FFA970] whitespace-nowrap"
+            class="btn-3d h-14 px-6 rounded-2xl bg-[#FF924C] text-white font-black text-lg tracking-wide flex items-center justify-center gap-1.5 shadow-[0_4px_0_#D96E2C] border-2 border-[#FFA970] whitespace-nowrap"
           >
             <span>生成筆順</span>
             <span>✨</span>
           </button>
         </form>
-        <p class="text-[11px] sm:text-xs text-[#9C8B7B] mt-2 px-1 font-medium">
-          💡 提示：一次輸入多個字（例如小朋友的名字），會自動加入下方「我的自定字卡」喔！
+        <p class="text-xs sm:text-sm text-[#9C8B7B] mt-2 px-1 font-medium">
+          💡 支援繁體與簡體中文字！一次輸入多個字（例如小朋友的名字）會自動加入下方「我的自定字卡」。
         </p>
       </div>
 
-      <!-- 我的自定字卡區（有資料時顯示） -->
-      <div id="customSection" class="hidden mb-5 sm:mb-6 fade-in">
-        <div class="flex items-center justify-between mb-2.5 px-1">
-          <h2 class="text-base sm:text-lg font-black text-[#4A3F35] flex items-center gap-1.5">
+      <!-- 我的自定字卡區 -->
+      <div id="customSection" class="hidden mb-6 fade-in">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-lg sm:text-xl font-black text-[#4A3F35] flex items-center gap-1.5">
             <span>⭐</span>
             <span>我的自定字卡</span>
           </h2>
           <button
             id="clearAllCustomBtn"
             type="button"
-            class="btn-3d px-3 py-1 rounded-xl bg-[#FFF0F0] border border-[#FFC2C4] text-[#D63F44] text-xs sm:text-sm font-bold hover:bg-[#FFE3E3]"
+            class="btn-3d px-3 py-1.5 rounded-xl bg-[#FFF0F0] border border-[#FFC2C4] text-[#D63F44] text-xs sm:text-sm font-bold hover:bg-[#FFE3E3]"
           >
             清空全部
           </button>
         </div>
-        <div id="customCharGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-4">
-          <!-- 由 JavaScript 動態生成 -->
-        </div>
+        <div id="customCharGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3 sm:gap-4"></div>
       </div>
 
       <!-- 常用字卡區標題 -->
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <h2 class="text-base sm:text-lg font-black text-[#4A3F35] flex items-center gap-1.5">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-lg sm:text-xl font-black text-[#4A3F35] flex items-center gap-1.5">
           <span>📚</span>
-          <span>常用基礎字（8畫以下）</span>
+          <span>常用基礎字（<span id="presetCountText">66</span> 個・10 畫以下）</span>
         </h2>
       </div>
 
-      <!-- 字卡網格 (24個常用8畫以下字) -->
-      <main id="charGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-3 sm:gap-4 flex-1 content-start pb-6">
-        <!-- 由 JavaScript 動態生成 -->
-      </main>
+      <!-- 字卡網格 (超大字體) -->
+      <main id="charGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3 sm:gap-4 flex-1 content-start pb-8"></main>
     </section>
 
     <!-- ==================== 視圖 2：筆順練習放大區 ==================== -->
     <section id="practiceView" class="hidden flex-1 flex flex-col justify-between px-3 py-3 sm:px-6 sm:py-4 max-w-4xl w-full mx-auto fade-in">
-      
       <!-- 頂部導覽列 -->
       <header class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
         <button id="backBtn" type="button"
@@ -279,9 +259,9 @@
         </button>
 
         <!-- 中間字資訊 -->
-        <div class="flex items-center gap-2 sm:gap-3 bg-white/90 px-4 py-1.5 sm:py-2 rounded-2xl border-2 border-[#EFE2D4] shadow-sm">
-          <span id="headerChar" class="char-font text-2xl sm:text-3xl font-bold text-[#4A3F35]">大</span>
-          <div class="h-6 w-[2px] bg-[#EFE2D4]"></div>
+        <div class="flex items-center gap-2 sm:gap-3 bg-white/95 px-4 py-1.5 sm:py-2 rounded-2xl border-2 border-[#EFE2D4] shadow-sm">
+          <span id="headerChar" class="char-font text-3xl sm:text-4xl font-bold text-[#4A3F35]">大</span>
+          <div class="h-7 w-[2px] bg-[#EFE2D4]"></div>
           <div class="text-sm sm:text-base font-bold text-[#7D6E61]">
             共 <span id="headerTotalStrokes" class="text-[#FF595E]">3</span> 畫
           </div>
@@ -296,7 +276,7 @@
       </header>
 
       <!-- 進度條與彩色圓點指示器 -->
-      <div class="w-full max-w-md mx-auto mb-2 sm:mb-3 text-center">
+      <div class="w-full max-w-lg mx-auto mb-2 sm:mb-3 text-center">
         <div class="flex items-center justify-between text-sm sm:text-base font-bold text-[#6E5F52] mb-1.5 px-1">
           <span id="stepText">第 0 / 3 畫</span>
           <span id="currentColorBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs sm:text-sm bg-white border border-[#EADBC8]">
@@ -304,16 +284,12 @@
             <span id="currentColorName">準備開始</span>
           </span>
         </div>
-        <!-- 進度彩色圓點列 -->
-        <div id="strokeDotsContainer" class="flex items-center justify-center gap-2 sm:gap-2.5 min-h-[24px] flex-wrap">
-          <!-- 由 JS 動態生成圓點 -->
-        </div>
+        <div id="strokeDotsContainer" class="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[26px] flex-wrap"></div>
       </div>
 
       <!-- 中央主要區域：超大田字格 -->
       <main class="flex-1 flex flex-col items-center justify-center my-1 sm:my-2 relative">
         <div id="tianZiGe" class="tian-zi-ge" role="button" tabindex="0" aria-label="點擊田字格顯示下一筆">
-          <!-- 對角線參考線 -->
           <svg class="diagonal-guides" viewBox="0 0 100 100" preserveAspectRatio="none">
             <line x1="6" y1="6" x2="94" y2="94" stroke="#F4EAE0" stroke-width="0.6" stroke-dasharray="2,2" />
             <line x1="94" y1="6" x2="6" y2="94" stroke="#F4EAE0" stroke-width="0.6" stroke-dasharray="2,2" />
@@ -322,39 +298,35 @@
           <!-- 載入中遮罩 -->
           <div id="loadingOverlay" class="absolute inset-0 z-20 bg-white/95 flex flex-col items-center justify-center gap-3">
             <div class="w-12 h-12 rounded-full border-4 border-[#FFE5B4] border-t-[#FF924C] animate-spin"></div>
-            <p class="text-base sm:text-lg font-bold text-[#7D6E61]">正在準備筆順...</p>
+            <p class="text-base sm:text-lg font-bold text-[#7D6E61]">正在載入筆順資料...</p>
           </div>
 
           <!-- 錯誤提示遮罩 -->
           <div id="errorOverlay" class="hidden absolute inset-0 z-20 bg-white/95 flex flex-col items-center justify-center p-5 text-center gap-3">
             <span class="text-4xl">😥</span>
-            <p class="text-base sm:text-lg font-bold text-[#5C4D3F]">暫時無法載入這個字的筆順資料</p>
-            <p class="text-sm text-[#8C7B6B]">請檢查網路連線後再試一次喔！</p>
+            <p id="errorTitle" class="text-base sm:text-lg font-bold text-[#5C4D3F]">暫時無法載入這個字的筆順資料</p>
+            <p class="text-sm text-[#8C7B6B]">請確認網路連線，或試試其他中文字喔！</p>
             <button id="retryBtn" type="button"
               class="btn-3d mt-1 h-12 px-6 rounded-2xl bg-[#FF924C] text-white font-bold shadow-[0_4px_0_#D96E2C]">
               重新載入
             </button>
           </div>
 
-          <!-- SVG 筆順畫布 (hanzi-writer 座標系 1024x1024) -->
+          <!-- SVG 筆順畫布 -->
           <svg id="strokeSvg" class="relative z-10 w-full h-full block" viewBox="0 0 1024 1024">
             <defs id="strokeDefs"></defs>
-            <!-- 座標系轉換：hanzi-writer-data 的 Y 軸朝上，範圍約 -124 到 900 -->
             <g transform="scale(1, -1) translate(0, -900)">
-              <!-- 極淺灰色底圖輪廓 -->
               <g id="outlineLayer"></g>
-              <!-- 彩色動態筆畫層 -->
               <g id="strokesLayer"></g>
             </g>
           </svg>
         </div>
 
-        <!-- 小提示文字 -->
         <p id="tapHint" class="mt-2 sm:mt-3 text-xs sm:text-sm font-bold text-[#9C8B7B] tap-hint-pulse">
           👆 點一下格子，或按下方「下一筆」看筆順喔！
         </p>
 
-        <!-- 完成慶祝橫幅（覆蓋於提示位置，不遮擋字體） -->
+        <!-- 完成慶祝橫幅 -->
         <div id="celebrateBanner" class="hidden mt-2 sm:mt-3 pop-in flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-[#FFF3CD] border-2 border-[#FFD166] px-4 py-2 rounded-2xl shadow-sm">
           <span class="text-xl sm:text-2xl">🎉</span>
           <span class="text-base sm:text-lg font-black text-[#8A5A00]">好棒！完成囉！</span>
@@ -367,7 +339,6 @@
 
       <!-- 底部控制按鈕區 -->
       <footer class="w-full max-w-2xl mx-auto pt-1 pb-2 sm:pb-3 flex flex-col gap-2.5 sm:gap-3">
-        <!-- 主要操作：超大下一筆按鈕 -->
         <button id="nextStrokeBtn" type="button"
           class="btn-3d w-full h-14 sm:h-16 rounded-2xl sm:rounded-3xl bg-[#FF595E] text-white font-black text-xl sm:text-2xl tracking-wider flex items-center justify-center gap-2 shadow-[0_5px_0_#D63F44] border-2 border-[#FF7B7F]">
           <span>下一筆</span>
@@ -376,7 +347,6 @@
           </svg>
         </button>
 
-        <!-- 輔助控制按鈕列 -->
         <div class="grid grid-cols-4 gap-2 sm:gap-3">
           <button id="prevStrokeBtn" type="button"
             class="btn-3d h-14 rounded-2xl bg-white border-2 border-[#E6D5C3] text-[#5C4D3F] font-bold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 shadow-[0_4px_0_#DFCBB6]">
@@ -407,33 +377,67 @@
 
   </div>
 
-  <!-- 慶祝紙屑容器 -->
   <div id="confettiLayer" class="pointer-events-none fixed inset-0 z-50 overflow-hidden"></div>
-
-  <!-- 友善 Toast 提示訊息 -->
-  <div id="toastContainer" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[90vw] max-w-md"></div>
+  <div id="toastContainer" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[92vw] max-w-md"></div>
 
   <script>
     (function () {
       'use strict';
 
       // ==================== 1. 資料設定 ====================
-      const CUSTOM_STORAGE_KEY = 'toddler_stroke_custom_chars_v1';
+      const CUSTOM_STORAGE_KEY = 'toddler_stroke_custom_chars_v2';
 
-      // 24 個 8 畫以下的幼兒常用中文字
+      // 66 個 10 筆畫以下的幼兒常用中文字（依筆畫數排序、已去重）
       const CHAR_LIST = [
+        // 1-2 畫
         { char: '一', strokes: 1 }, { char: '二', strokes: 2 },
-        { char: '三', strokes: 3 }, { char: '十', strokes: 2 },
-        { char: '人', strokes: 2 }, { char: '大', strokes: 3 },
-        { char: '小', strokes: 3 }, { char: '口', strokes: 3 },
+        { char: '十', strokes: 2 }, { char: '人', strokes: 2 },
+        { char: '七', strokes: 2 }, { char: '八', strokes: 2 },
+        { char: '九', strokes: 2 }, { char: '力', strokes: 2 },
+        { char: '刀', strokes: 2 }, { char: '又', strokes: 2 },
+        // 3 畫
+        { char: '三', strokes: 3 }, { char: '大', strokes: 3 },
+        { char: '小', strokes: 3 }, { char: '上', strokes: 3 },
+        { char: '下', strokes: 3 }, { char: '口', strokes: 3 },
+        { char: '山', strokes: 3 }, { char: '土', strokes: 3 },
+        { char: '女', strokes: 3 }, { char: '子', strokes: 3 },
+        { char: '工', strokes: 3 }, { char: '干', strokes: 3 },
+        { char: '千', strokes: 3 },
+        // 4 畫
         { char: '日', strokes: 4 }, { char: '月', strokes: 4 },
         { char: '水', strokes: 4 }, { char: '火', strokes: 4 },
-        { char: '木', strokes: 4 }, { char: '土', strokes: 3 },
-        { char: '山', strokes: 3 }, { char: '石', strokes: 5 },
-        { char: '田', strokes: 5 }, { char: '手', strokes: 4 },
-        { char: '足', strokes: 7 }, { char: '目', strokes: 5 },
-        { char: '心', strokes: 4 }, { char: '上', strokes: 3 },
-        { char: '下', strokes: 3 }, { char: '中', strokes: 4 }
+        { char: '木', strokes: 4 }, { char: '中', strokes: 4 },
+        { char: '手', strokes: 4 }, { char: '心', strokes: 4 },
+        { char: '天', strokes: 4 }, { char: '太', strokes: 4 },
+        { char: '夫', strokes: 4 }, { char: '少', strokes: 4 },
+        { char: '六', strokes: 4 }, { char: '毛', strokes: 4 },
+        { char: '牛', strokes: 4 }, { char: '犬', strokes: 4 },
+        { char: '王', strokes: 4 }, { char: '五', strokes: 4 },
+        { char: '父', strokes: 4 }, { char: '牙', strokes: 4 },
+        { char: '比', strokes: 4 }, { char: '友', strokes: 4 },
+        { char: '尺', strokes: 4 }, { char: '今', strokes: 4 },
+        { char: '公', strokes: 4 }, { char: '分', strokes: 4 },
+        { char: '元', strokes: 4 }, { char: '方', strokes: 4 },
+        { char: '戶', strokes: 4 }, { char: '文', strokes: 4 },
+        { char: '斗', strokes: 4 }, { char: '斤', strokes: 4 },
+        { char: '片', strokes: 4 },
+        // 5 畫
+        { char: '正', strokes: 5 }, { char: '石', strokes: 5 },
+        { char: '田', strokes: 5 }, { char: '目', strokes: 5 },
+        { char: '白', strokes: 5 }, { char: '皮', strokes: 5 },
+        // 6-10 畫
+        { char: '耳', strokes: 6 }, { char: '衣', strokes: 6 },
+        { char: '自', strokes: 6 }, { char: '至', strokes: 6 },
+        { char: '舌', strokes: 6 }, { char: '舟', strokes: 6 },
+        { char: '色', strokes: 6 }, { char: '行', strokes: 6 },
+        { char: '西', strokes: 6 }, { char: '言', strokes: 7 },
+        { char: '足', strokes: 7 }, { char: '身', strokes: 7 },
+        { char: '車', strokes: 7 }, { char: '雨', strokes: 8 },
+        { char: '青', strokes: 8 }, { char: '非', strokes: 8 },
+        { char: '花', strokes: 8 }, { char: '草', strokes: 9 },
+        { char: '紅', strokes: 9 }, { char: '笑', strokes: 10 },
+        { char: '家', strokes: 10 }, { char: '校', strokes: 10 },
+        { char: '書', strokes: 10 }
       ];
 
       // 8 種鮮明但不刺眼的彩虹筆畫顏色
@@ -448,7 +452,7 @@
         { hex: '#FF70A6', name: '粉紅' }
       ];
 
-      // 字卡馬卡龍配色主題（邊框、底色、陰影）
+      // 字卡馬卡龍配色主題
       const CARD_THEMES = [
         { bg: '#FFF0F0', border: '#FFC2C4', shadow: '#F5A3A6', badge: '#FF595E' },
         { bg: '#FFF5EB', border: '#FFD1A6', shadow: '#F5B882', badge: '#FF924C' },
@@ -460,24 +464,25 @@
 
       // ==================== 2. 狀態管理 ====================
       const state = {
-        currentChar: '大',
+        currentChar: '',
         currentListType: 'preset', // 'preset' | 'custom'
-        charIndex: 5,
-        customChars: [],       // 例如: [{ char: '陳', strokes: 11 }, ...]
-        charData: null,        // HanziWriter.loadCharacterData 回傳資料
-        charDataCache: {},     // 快取已載入的字
+        charIndex: 0,
+        customChars: [],
+        charData: null,
+        charDataCache: {},
         totalStrokes: 0,
-        currentStep: 0,        // 已顯示的筆畫數 (0 ~ totalStrokes)
-        isAnimating: false,    // 是否有單筆動畫正在播放
-        isAutoPlaying: false,  // 是否正在自動連續播放
+        currentStep: 0,
+        isAnimating: false,
+        isAutoPlaying: false,
         autoPlayTimer: null,
-        strokeAnimRefs: []     // 儲存每一筆對應的 <path> 與長度
+        strokeAnimRefs: []
       };
 
       // ==================== 3. DOM 元素參考 ====================
       const gridView = document.getElementById('gridView');
       const practiceView = document.getElementById('practiceView');
       const charGrid = document.getElementById('charGrid');
+      const presetCountText = document.getElementById('presetCountText');
 
       const customCharForm = document.getElementById('customCharForm');
       const customCharInput = document.getElementById('customCharInput');
@@ -489,7 +494,34 @@
       const toastContainer = document.getElementById('toastContainer');
 
       const backBtn = document.getElementById('backBtn');
-      // ==================== 4. 初始化字卡牆與自定字卡 ====================
+      const speakBtn = document.getElementById('speakBtn');
+      const headerChar = document.getElementById('headerChar');
+      const headerTotalStrokes = document.getElementById('headerTotalStrokes');
+      const stepText = document.getElementById('stepText');
+      const currentColorDot = document.getElementById('currentColorDot');
+      const currentColorName = document.getElementById('currentColorName');
+      const strokeDotsContainer = document.getElementById('strokeDotsContainer');
+      const tianZiGe = document.getElementById('tianZiGe');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const errorOverlay = document.getElementById('errorOverlay');
+      const errorTitle = document.getElementById('errorTitle');
+      const retryBtn = document.getElementById('retryBtn');
+      const strokeDefs = document.getElementById('strokeDefs');
+      const outlineLayer = document.getElementById('outlineLayer');
+      const strokesLayer = document.getElementById('strokesLayer');
+      const tapHint = document.getElementById('tapHint');
+      const celebrateBanner = document.getElementById('celebrateBanner');
+      const quickNextCharBtn = document.getElementById('quickNextCharBtn');
+      const nextStrokeBtn = document.getElementById('nextStrokeBtn');
+      const prevStrokeBtn = document.getElementById('prevStrokeBtn');
+      const replayStrokeBtn = document.getElementById('replayStrokeBtn');
+      const autoPlayBtn = document.getElementById('autoPlayBtn');
+      const autoPlayIcon = document.getElementById('autoPlayIcon');
+      const autoPlayText = document.getElementById('autoPlayText');
+      const resetBtn = document.getElementById('resetBtn');
+      const confettiLayer = document.getElementById('confettiLayer');
+
+      // ==================== 4. Toast 與 localStorage ====================
       function showToast(message, type = 'warning') {
         const toast = document.createElement('div');
         const styles =
@@ -508,7 +540,7 @@
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(-6px)';
           setTimeout(() => toast.remove(), 260);
-        }, 2800);
+        }, 3000);
       }
 
       function loadCustomCharsFromStorage() {
@@ -522,7 +554,7 @@
             );
           }
         } catch (err) {
-          console.warn('無法讀取自定字卡紀錄:', err);
+          console.warn('無法讀取自定字卡:', err);
           state.customChars = [];
         }
       }
@@ -531,10 +563,11 @@
         try {
           localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(state.customChars));
         } catch (err) {
-          console.warn('無法儲存自定字卡紀錄:', err);
+          console.warn('無法儲存自定字卡:', err);
         }
       }
 
+      // ==================== 5. 渲染字卡牆（超大字體） ====================
       function renderCustomGrid() {
         if (state.customChars.length === 0) {
           customSection.classList.add('hidden');
@@ -560,17 +593,17 @@
 
           const strokeLabel = item.strokes ? `${item.strokes} 畫` : '自定字';
           btn.innerHTML = `
-            <span class="char-font text-4xl sm:text-5xl font-bold text-[#4A3F35] leading-none mb-1">${item.char}</span>
-            <span class="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-white/85" style="color: ${theme.badge}">
+            <span class="char-font text-5xl sm:text-6xl font-bold text-[#4A3F35] leading-none mb-1.5">${item.char}</span>
+            <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/90" style="color: ${theme.badge}">
               ${strokeLabel}
             </span>
           `;
-          btn.addEventListener('click', () => openPractice(index, 'custom'));
+          btn.addEventListener('click', () => openPracticeByChar(item.char, 'custom', index));
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.setAttribute('aria-label', `刪除 ${item.char}`);
-          delBtn.className = 'absolute -top-1.5 -right-1.5 z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border-2 border-[#FFC2C4] text-[#D63F44] text-xs font-black flex items-center justify-center shadow-sm hover:bg-[#FFF0F0]';
+          delBtn.className = 'absolute -top-1.5 -right-1.5 z-10 w-7 h-7 rounded-full bg-white border-2 border-[#FFC2C4] text-[#D63F44] text-xs font-black flex items-center justify-center shadow-sm hover:bg-[#FFF0F0]';
           delBtn.textContent = '✕';
           delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -586,6 +619,7 @@
       }
 
       function renderCharGrid() {
+        presetCountText.textContent = String(CHAR_LIST.length);
         charGrid.innerHTML = '';
         CHAR_LIST.forEach((item, index) => {
           const theme = CARD_THEMES[index % CARD_THEMES.length];
@@ -598,28 +632,48 @@
           btn.setAttribute('aria-label', `${item.char}，${item.strokes}畫`);
 
           btn.innerHTML = `
-            <span class="char-font text-4xl sm:text-5xl font-bold text-[#4A3F35] leading-none mb-1">${item.char}</span>
-            <span class="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-white/85" style="color: ${theme.badge}">
+            <span class="char-font text-5xl sm:text-6xl font-bold text-[#4A3F35] leading-none mb-1.5">${item.char}</span>
+            <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/90" style="color: ${theme.badge}">
               ${item.strokes} 畫
             </span>
           `;
 
-          btn.addEventListener('click', () => openPractice(index, 'preset'));
+          btn.addEventListener('click', () => openPracticeByChar(item.char, 'preset', index));
           charGrid.appendChild(btn);
         });
       }
 
+      // ==================== 6. 核心修正：穩定載入繁體/簡體筆順資料 ====================
       async function fetchCharDataSafe(char) {
         if (state.charDataCache[char]) return state.charDataCache[char];
-        if (typeof HanziWriter === 'undefined' || !HanziWriter.loadCharacterData) {
-          throw new Error('HanziWriter 尚未載入');
+
+        // 1) 優先直接向 jsDelivr hanzi-writer-data@latest 抓該字 JSON（對繁體字如「陳」、「愛」更穩定）
+        const encoded = encodeURIComponent(char);
+        const cdnUrl = `https://cdn.jsdelivr.net/npm/hanzi-writer-data@latest/${encoded}.json`;
+
+        try {
+          const res = await fetch(cdnUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.strokes) && Array.isArray(data.medians)) {
+              state.charDataCache[char] = data;
+              return data;
+            }
+          }
+        } catch (err) {
+          console.warn('hanzi-writer-data@latest 抓檔失敗，改試 HanziWriter.loadCharacterData:', err);
         }
-        const data = await HanziWriter.loadCharacterData(char);
-        if (!data || !data.strokes || !data.medians) {
-          throw new Error('筆順資料不完整');
+
+        // 2) 備援：呼叫 HanziWriter.loadCharacterData(char)
+        if (typeof HanziWriter !== 'undefined' && HanziWriter.loadCharacterData) {
+          const data = await HanziWriter.loadCharacterData(char);
+          if (data && Array.isArray(data.strokes) && Array.isArray(data.medians)) {
+            state.charDataCache[char] = data;
+            return data;
+          }
         }
-        state.charDataCache[char] = data;
-        return data;
+
+        throw new Error(`找不到「${char}」的筆順資料`);
       }
 
       async function handleCustomSubmit(e) {
@@ -628,14 +682,12 @@
         const matched = raw.match(/[\u4e00-\u9fa5]/g);
 
         if (!matched || matched.length === 0) {
-          showToast('請輸入至少一個中文字喔！（例如：花、愛、陳小明）', 'warning');
+          showToast('請輸入至少一個中文字喔！（例如：陳、愛、陳小明）', 'warning');
           customCharInput.focus();
           return;
         }
 
-        // 保留順序並去除重複字
         const uniqueChars = [...new Set(matched)];
-
         generateCustomBtn.disabled = true;
         const originalBtnHtml = generateCustomBtn.innerHTML;
         generateCustomBtn.innerHTML = '<span>產生中...</span>';
@@ -661,11 +713,10 @@
             return;
           }
 
-          // 若輸入單字：直接開啟該字練習（同時加入自定字卡方便重複練習）
-          // 若輸入多字：將新字加入「我的自定字卡」並開啟第一個字
+          // 更新並儲存至「我的自定字卡」
           const existingMap = new Map(state.customChars.map((item) => [item.char, item]));
           validEntries.forEach((entry) => existingMap.delete(entry.char));
-          state.customChars = [...validEntries, ...Array.from(existingMap.values())].slice(0, 18);
+          state.customChars = [...validEntries, ...Array.from(existingMap.values())].slice(0, 24);
 
           saveCustomCharsToStorage();
           renderCustomGrid();
@@ -677,34 +728,31 @@
             showToast(`已加入 ${validEntries.length} 個自定字卡 ✨`, 'success');
           }
 
-          await openPractice(0, 'custom');
+          // 直接顯示剛剛輸入的第一個字本身（絕不跳到「一」）
+          await openPracticeByChar(validEntries[0].char, 'custom', 0);
         } finally {
           generateCustomBtn.disabled = false;
           generateCustomBtn.innerHTML = originalBtnHtml;
         }
       }
 
-      // ==================== 5. 切換視圖與載入國字 ====================
-      async function openPractice(index, listType = 'preset') {
+      // ==================== 7. 切換視圖與載入國字 ====================
+      async function openPracticeByChar(targetChar, listType = 'preset', index = 0) {
         stopAutoPlay();
         state.currentListType = listType;
-        const targetList = listType === 'custom' ? state.customChars : CHAR_LIST;
-        if (!targetList || targetList.length === 0) return;
-
-        state.charIndex = index % targetList.length;
-        const item = targetList[state.charIndex];
-        state.currentChar = item.char;
+        state.charIndex = index;
+        state.currentChar = targetChar;
 
         gridView.classList.add('hidden');
         practiceView.classList.remove('hidden');
 
-        headerChar.textContent = item.char;
-        headerTotalStrokes.textContent = item.strokes || '?';
+        headerChar.textContent = targetChar;
+        headerTotalStrokes.textContent = '...';
         resetOverlays();
         showLoading(true);
         hideCelebration();
 
-        await loadAndRenderCharacter(item.char);
+        await loadAndRenderCharacter(targetChar);
       }
 
       function backToGrid() {
@@ -712,31 +760,6 @@
         practiceView.classList.add('hidden');
         gridView.classList.remove('hidden');
         renderCustomGrid();
-      }
-
-      // ==================== 5. 切換視圖與載入國字 ====================
-      async function openPractice(index) {
-        stopAutoPlay();
-        state.charIndex = index;
-        const item = CHAR_LIST[index];
-        state.currentChar = item.char;
-
-        gridView.classList.add('hidden');
-        practiceView.classList.remove('hidden');
-
-        headerChar.textContent = item.char;
-        headerTotalStrokes.textContent = item.strokes;
-        resetOverlays();
-        showLoading(true);
-        hideCelebration();
-
-        await loadAndRenderCharacter(item.char);
-      }
-
-      function backToGrid() {
-        stopAutoPlay();
-        practiceView.classList.add('hidden');
-        gridView.classList.remove('hidden');
       }
 
       function resetOverlays() {
@@ -748,20 +771,22 @@
         loadingOverlay.classList.toggle('hidden', !show);
       }
 
-      function showError(show) {
+      function showError(show, charName = '') {
+        if (show && charName) {
+          errorTitle.textContent = `暫時無法載入「${charName}」的筆順資料`;
+        }
         errorOverlay.classList.toggle('hidden', !show);
       }
 
-      // 透過 HanziWriter.loadCharacterData 載入真實筆順資料
       async function loadAndRenderCharacter(char) {
         try {
           const data = await fetchCharDataSafe(char);
-
           state.charData = data;
           state.totalStrokes = data.strokes.length;
           state.currentStep = 0;
 
-          headerTotalStrokes.textContent = state.totalStrokes;
+          headerChar.textContent = char;
+          headerTotalStrokes.textContent = String(state.totalStrokes);
           buildCharacterSVG(data);
           renderProgressDots();
           updateUIState();
@@ -769,11 +794,11 @@
         } catch (err) {
           console.error('載入筆順失敗:', err);
           showLoading(false);
-          showError(true);
+          showError(true, char);
         }
       }
 
-      // ==================== 6. 核心：SVG ClipPath + Median 筆畫渲染 ====================
+      // ==================== 8. SVG ClipPath + Median 筆畫渲染 ====================
       function buildMedianPathD(medianPoints) {
         if (!medianPoints || medianPoints.length === 0) return '';
         let d = `M ${medianPoints[0][0]} ${medianPoints[0][1]}`;
@@ -793,13 +818,13 @@
         data.strokes.forEach((strokePathD, i) => {
           const color = STROKE_COLORS[i % STROKE_COLORS.length].hex;
 
-          // 1) 建立極淺灰色底圖輪廓
+          // 淺灰色底圖輪廓
           const outlinePath = document.createElementNS(SVG_NS, 'path');
           outlinePath.setAttribute('d', strokePathD);
           outlinePath.setAttribute('fill', '#E2E2E2');
           outlineLayer.appendChild(outlinePath);
 
-          // 2) 建立獨立 clipPath（使用該筆畫外框路徑作為遮罩）
+          // 獨立 clipPath
           const clipId = `stroke-clip-${i}`;
           const clipPath = document.createElementNS(SVG_NS, 'clipPath');
           clipPath.setAttribute('id', clipId);
@@ -808,7 +833,7 @@
           clipPath.appendChild(clipShape);
           strokeDefs.appendChild(clipPath);
 
-          // 3) 在遮罩內放置沿著 median 中線繪製的粗路徑
+          // 中線繪製層
           const group = document.createElementNS(SVG_NS, 'g');
           group.setAttribute('clip-path', `url(#${clipId})`);
 
@@ -817,30 +842,24 @@
           medianPath.setAttribute('d', medianD);
           medianPath.setAttribute('fill', 'none');
           medianPath.setAttribute('stroke', color);
-          medianPath.setAttribute('stroke-width', '200'); // 足夠寬以完全填滿毛筆/楷書筆畫外框
+          medianPath.setAttribute('stroke-width', '200');
           medianPath.setAttribute('stroke-linecap', 'round');
           medianPath.setAttribute('stroke-linejoin', 'round');
 
           group.appendChild(medianPath);
           strokesLayer.appendChild(group);
 
-          // 計算路徑總長度以製作 dashoffset 動畫
           const totalLen = medianPath.getTotalLength ? medianPath.getTotalLength() : 1000;
-          // 稍微加長避免頭尾圓帽提早露出一點點
           const safeLen = Math.ceil(totalLen) + 40;
           medianPath.style.strokeDasharray = `${safeLen} ${safeLen}`;
           medianPath.style.strokeDashoffset = `${safeLen}`;
           medianPath.style.transition = 'none';
           medianPath.style.opacity = '0';
 
-          state.strokeAnimRefs.push({
-            path: medianPath,
-            length: safeLen
-          });
+          state.strokeAnimRefs.push({ path: medianPath, length: safeLen });
         });
       }
 
-      // 動畫繪製單一筆畫（index 從 0 開始）
       function animateSingleStroke(index, durationMs = 900) {
         return new Promise((resolve) => {
           const ref = state.strokeAnimRefs[index];
@@ -852,15 +871,11 @@
           state.isAnimating = true;
           const { path, length } = ref;
 
-          // 重置到起點
           path.style.transition = 'none';
           path.style.opacity = '1';
           path.style.strokeDashoffset = `${length}`;
-
-          // 強制觸發 reflow 讓瀏覽器套用初始狀態
           path.getBoundingClientRect();
 
-          // 開始從起筆平滑畫到收筆
           requestAnimationFrame(() => {
             path.style.transition = `stroke-dashoffset ${durationMs}ms cubic-bezier(0.35, 0.1, 0.25, 1)`;
             path.style.strokeDashoffset = '0';
@@ -873,7 +888,6 @@
         });
       }
 
-      // 立即隱藏或顯示某一筆畫（無動畫）
       function setStrokeInstant(index, visible) {
         const ref = state.strokeAnimRefs[index];
         if (!ref) return;
@@ -888,7 +902,7 @@
         }
       }
 
-      // ==================== 7. 進度圓點與 UI 狀態更新 ====================
+      // ==================== 9. 進度與操作邏輯 ====================
       function renderProgressDots() {
         strokeDotsContainer.innerHTML = '';
         for (let i = 0; i < state.totalStrokes; i++) {
@@ -896,7 +910,6 @@
           const color = STROKE_COLORS[i % STROKE_COLORS.length].hex;
           dot.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all duration-300 border-2';
           dot.textContent = String(i + 1);
-          dot.dataset.index = String(i);
           dot.style.borderColor = '#E2D4C5';
           dot.style.backgroundColor = '#FFFFFF';
           dot.style.color = '#B09E8E';
@@ -908,7 +921,6 @@
       function updateUIState() {
         stepText.textContent = `第 ${state.currentStep} / ${state.totalStrokes} 畫`;
 
-        // 更新彩色圓點
         const dots = strokeDotsContainer.querySelectorAll('span');
         dots.forEach((dot, idx) => {
           if (idx < state.currentStep) {
@@ -925,7 +937,6 @@
           }
         });
 
-        // 更新當前顏色標籤
         if (state.currentStep === 0) {
           currentColorDot.style.backgroundColor = '#E2E2E2';
           currentColorName.textContent = '準備開始';
@@ -935,30 +946,24 @@
           currentColorName.textContent = `第 ${state.currentStep} 畫・${cObj.name}`;
         }
 
-        // 更新按鈕狀態
         prevStrokeBtn.disabled = state.currentStep <= 0;
         replayStrokeBtn.disabled = state.currentStep <= 0;
         nextStrokeBtn.disabled = state.currentStep >= state.totalStrokes && !state.isAutoPlaying;
         resetBtn.disabled = state.currentStep <= 0 && !state.isAutoPlaying;
 
-        // 切換完成狀態視覺
         const isDone = state.totalStrokes > 0 && state.currentStep >= state.totalStrokes;
         tianZiGe.classList.toggle('completed', isDone);
       }
 
-      // ==================== 8. 操作邏輯 ====================
       async function handleNextStroke() {
         if (!state.charData || state.isAnimating) return;
-        if (state.currentStep >= state.totalStrokes) {
-          return;
-        }
+        if (state.currentStep >= state.totalStrokes) return;
 
         const strokeIdx = state.currentStep;
         state.currentStep += 1;
         updateUIState();
 
         await animateSingleStroke(strokeIdx, 900);
-
         if (state.currentStep >= state.totalStrokes) {
           showCelebration();
         }
@@ -991,11 +996,8 @@
       }
 
       function toggleAutoPlay() {
-        if (state.isAutoPlaying) {
-          stopAutoPlay();
-        } else {
-          startAutoPlay();
-        }
+        if (state.isAutoPlaying) stopAutoPlay();
+        else startAutoPlay();
       }
 
       async function startAutoPlay() {
@@ -1005,7 +1007,6 @@
         autoPlayText.textContent = '暫停';
         hideCelebration();
 
-        // 若已經播完，從頭開始播放
         if (state.currentStep >= state.totalStrokes) {
           state.currentStep = 0;
           for (let i = 0; i < state.totalStrokes; i++) {
@@ -1021,8 +1022,6 @@
           await animateSingleStroke(idx, 900);
 
           if (!state.isAutoPlaying) break;
-
-          // 每筆之間稍作停頓，方便幼兒觀察
           await new Promise((r) => {
             state.autoPlayTimer = setTimeout(r, 380);
           });
@@ -1030,9 +1029,7 @@
 
         const finished = state.currentStep >= state.totalStrokes;
         stopAutoPlay();
-        if (finished) {
-          showCelebration();
-        }
+        if (finished) showCelebration();
       }
 
       function stopAutoPlay() {
@@ -1045,7 +1042,7 @@
         autoPlayText.textContent = '自動播放';
       }
 
-      // ==================== 9. 慶祝動畫 ====================
+      // ==================== 10. 慶祝動畫與語音朗讀 ====================
       function showCelebration() {
         tapHint.classList.add('hidden');
         celebrateBanner.classList.remove('hidden');
@@ -1058,14 +1055,11 @@
       }
 
       function launchConfetti() {
-        const shapes = ['⭐', '🎉', '●', '■', '▲'];
         const colors = STROKE_COLORS.map((c) => c.hex);
-
         for (let i = 0; i < 36; i++) {
           const el = document.createElement('span');
           el.className = 'confetti-piece';
-          const isEmoji = Math.random() < 0.35;
-          if (isEmoji) {
+          if (Math.random() < 0.35) {
             el.textContent = Math.random() < 0.6 ? '⭐' : '✨';
             el.style.fontSize = `${16 + Math.random() * 14}px`;
           } else {
@@ -1074,23 +1068,20 @@
             el.style.borderRadius = Math.random() < 0.5 ? '50%' : '3px';
             el.style.backgroundColor = colors[i % colors.length];
           }
-
           el.style.left = `${Math.random() * 100}vw`;
           const duration = 1.6 + Math.random() * 1.4;
           el.style.animationDuration = `${duration}s`;
           el.style.animationDelay = `${Math.random() * 0.4}s`;
-
           confettiLayer.appendChild(el);
           setTimeout(() => el.remove(), (duration + 0.6) * 1000);
         }
       }
 
-      // ==================== 10. 語音朗讀 ====================
       function speakChar(char) {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(char);
-        utter.rate = 0.75; // 語速放慢適合幼兒
+        utter.rate = 0.75;
         utter.pitch = 1.1;
 
         const voices = window.speechSynthesis.getVoices();
@@ -1103,7 +1094,7 @@
           utter.voice = preferredVoice;
           utter.lang = preferredVoice.lang;
         } else {
-          utter.lang = 'zh-TW';
+          utter.lang = 'zh-HK';
         }
         window.speechSynthesis.speak(utter);
       }
@@ -1127,7 +1118,7 @@
 
       backBtn.addEventListener('click', backToGrid);
       speakBtn.addEventListener('click', () => speakChar(state.currentChar));
-      retryBtn.addEventListener('click', () => openPractice(state.charIndex, state.currentListType));
+      retryBtn.addEventListener('click', () => openPracticeByChar(state.currentChar, state.currentListType, state.charIndex));
 
       nextStrokeBtn.addEventListener('click', () => {
         stopAutoPlay();
@@ -1157,10 +1148,10 @@
         const targetList = state.currentListType === 'custom' ? state.customChars : CHAR_LIST;
         if (!targetList || targetList.length === 0) return;
         const nextIndex = (state.charIndex + 1) % targetList.length;
-        openPractice(nextIndex, state.currentListType);
+        openPracticeByChar(targetList[nextIndex].char, state.currentListType, nextIndex);
       });
 
-      // 啟動
+      // 啟動初始化
       loadCustomCharsFromStorage();
       renderCustomGrid();
       renderCharGrid();
